@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTV Human Body Visual Atlas — Volume 1 Interactive (Bilingual EN–VN)</title>
+<style>
+  :root {
+    --obsidian: #0f1d32;
+    --obsidian-2: #172b47;
+    --crimson: #b83b2a;
+    --crimson-soft: #fff5f3;
+    --teal: #0e7490;
+    --teal-soft: #ecfeff;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --ivory: #f7f3ec;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #475569;
+    --radius: 14px;
+    --shadow: 0 8px 28px rgba(15, 29, 50, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ivory);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Language visibility system */
+  body.lang-en .vn-only { display: none !important; }
+  body.lang-vn .en-only { display: none !important; }
+  body.lang-vn .vn-sub { font-style: normal; color: var(--obsidian); font-weight: 700; }
+
+  /* Top Sticky Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(135deg, var(--obsidian) 0%, var(--obsidian-2) 100%);
+    color: #ffffff;
+    border-bottom: 3px solid var(--crimson);
+    box-shadow: 0 4px 18px rgba(15, 29, 50, 0.22);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .brand img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.75);
+    background: #ffffff;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.18;
+  }
+  .brand-sub {
+    font-size: 0.8rem;
+    color: #fde68a;
+    font-weight: 600;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .lang-switch {
+    display: inline-flex;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .lang-btn.active {
+    background: var(--crimson);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(184, 59, 42, 0.45);
+  }
+  .progress-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #99f6e4;
+  }
+
+  /* Module Nav Bar */
+  .nav-wrap {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-tabs {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 8px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nav-tab {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--obsidian);
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+  }
+  .nav-tab:hover { border-color: var(--teal); background: var(--teal-soft); }
+  .nav-tab.active {
+    background: var(--obsidian);
+    color: #ffffff;
+    border-color: var(--obsidian);
+    box-shadow: 0 4px 12px rgba(15, 29, 50, 0.18);
+  }
+  .nav-tab .tab-badge {
+    background: rgba(184, 59, 42, 0.16);
+    color: var(--crimson);
+    font-size: 0.72rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+  .nav-tab.active .tab-badge {
+    background: rgba(253, 230, 138, 0.22);
+    color: #fde68a;
+  }
+
+  /* Main Container */
+  .main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 18px 36px 18px;
+  }
+  .panel-section { display: none; animation: fadeIn 0.22s ease; }
+  .panel-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ================= MODULE 1: ATLAS EXPLORER ================= */
+  .plate-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .plate-btn {
+    border: 1px solid #d6cbb8;
+    background: #ffffff;
+    color: var(--obsidian);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.25;
+  }
+  .plate-btn .sub { font-size: 0.75rem; font-weight: 600; font-style: italic; color: var(--muted); }
+  .plate-btn:hover { border-color: var(--crimson); }
+  .plate-btn.active {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(184, 59, 42, 0.28);
+  }
+  .plate-btn.active .sub { color: #fde68a; }
+
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .explorer-grid { grid-template-columns: 1fr; }
+  }
+
+  .stage-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .stage-title {
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--obsidian);
+  }
+  .stage-sub { font-size: 0.86rem; font-style: italic; color: var(--crimson); font-weight: 600; }
+
+  .study-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--ivory);
+    border: 1px solid #dfd3ba;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--obsidian);
+    cursor: pointer;
+    user-select: none;
+  }
+  .study-toggle input { accent-color: var(--crimson); width: 15px; height: 15px; cursor: pointer; }
+
+  .plate-viewport {
+    position: relative;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  .plate-canvas {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+  .plate-canvas img {
+    display: block;
+    max-width: 100%;
+    max-height: 600px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    user-select: none;
+  }
+
+  /* Pulsing Hotspot Pins */
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(15, 29, 50, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    z-index: 4;
+  }
+  .pin:hover { transform: translate(-50%, -50%) scale(1.18); z-index: 8; }
+  .pin.selected {
+    transform: translate(-50%, -50%) scale(1.26);
+    box-shadow: 0 0 0 5px rgba(184, 59, 42, 0.32), 0 4px 14px rgba(15, 29, 50, 0.45);
+    z-index: 10;
+  }
+  .pin.visited::after {
+    content: "✓";
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #10b981;
+    color: #ffffff;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #ffffff;
+  }
+  .pin-tag {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    background: rgba(15, 29, 50, 0.94);
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.22);
+    opacity: 0;
+    transition: opacity 0.14s ease;
+  }
+  .pin:hover .pin-tag, .pin.selected .pin-tag { opacity: 1; }
+  .study-hidden .pin-tag { display: none !important; }
+
+  /* Inspector Sidebar */
+  .inspector-stack { display: flex; flex-direction: column; gap: 14px; }
+  .detail-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--crimson);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .detail-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--crimson-soft);
+    color: var(--crimson);
+    margin-bottom: 6px;
+  }
+  .detail-en {
+    font-family: Georgia, serif;
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--obsidian);
+    margin: 0;
+  }
+  .detail-vn {
+    font-size: 1.02rem;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--crimson);
+    margin: 2px 0 10px 0;
+  }
+  .detail-desc {
+    background: var(--ivory);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.92rem;
+  }
+  .detail-desc .vn-p { color: var(--muted); font-style: italic; margin-top: 5px; }
+
+  .hotspot-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .hs-chip {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--obsidian);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .hs-chip:hover { border-color: var(--teal); background: var(--teal-soft); }
+  .hs-chip.active { background: var(--obsidian); color: #ffffff; border-color: var(--obsidian); }
+  .hs-chip.visited { border-color: #10b981; }
+
+  .hook-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fcd34d;
+    border-left: 5px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    font-size: 0.88rem;
+  }
+  .hook-card.teen {
+    background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%);
+    border-color: #67e8f9;
+    border-left-color: var(--teal);
+  }
+  .hook-t { font-weight: 900; color: var(--obsidian); font-size: 0.84rem; letter-spacing: 0.02em; }
+  .hook-tvn { font-weight: 800; font-style: italic; color: var(--crimson); font-size: 0.82rem; margin-bottom: 5px; }
+  .hook-card.teen .hook-tvn { color: var(--teal); }
+
+  /* ================= MODULE 2: LIVE PHYSIOLOGY SIMULATORS ================= */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 960px) { .sim-grid { grid-template-columns: 1fr; } }
+  .sim-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    border-bottom: 2px solid var(--obsidian);
+    padding-bottom: 8px;
+  }
+  .sim-h-en { font-family: Georgia, serif; font-size: 1.08rem; font-weight: 800; color: var(--obsidian); }
+  .sim-h-vn { font-size: 0.86rem; font-style: italic; color: var(--crimson); font-weight: 700; }
+  .sim-readout {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--crimson);
+    background: var(--ivory);
+    border: 1px solid #dfd3ba;
+    padding: 4px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .slider-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .slider-box input[type="range"] {
+    width: 100%;
+    accent-color: var(--crimson);
+    cursor: pointer;
+    height: 8px;
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .meter-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .meter-box {
+    background: var(--ivory);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 0.82rem;
+  }
+  .meter-bar-bg {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .meter-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.15s ease;
+  }
+  .sim-explain {
+    background: var(--teal-soft);
+    border-left: 4px solid var(--teal);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .btn-primary {
+    border: none;
+    background: var(--obsidian);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.16s ease;
+  }
+  .btn-primary:hover { background: var(--crimson); }
+
+  /* ================= MODULE 3: 12-QUESTION BILINGUAL QUIZ ================= */
+  .quiz-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .quiz-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .quiz-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .q-stat {
+    background: var(--ivory);
+    border: 1px solid #dfd3ba;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--obsidian);
+  }
+  .q-progress-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .q-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--crimson));
+    transition: width 0.25s ease;
+  }
+  .q-question-en { font-family: Georgia, serif; font-size: 1.15rem; font-weight: 800; color: var(--obsidian); }
+  .q-question-vn { font-size: 0.96rem; font-style: italic; font-weight: 600; color: var(--crimson); margin: 4px 0 14px 0; }
+  .q-options { display: grid; gap: 10px; }
+  .q-opt {
+    text-align: left;
+    border: 2px solid var(--border);
+    background: #ffffff;
+    border-radius: 11px;
+    padding: 11px 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-soft); }
+  .q-opt.correct { border-color: #10b981; background: #ecfdf5; }
+  .q-opt.wrong { border-color: #ef4444; background: #fef2f2; }
+  .q-opt .opt-en { font-weight: 800; color: var(--obsidian); font-size: 0.94rem; }
+  .q-opt .opt-vn { font-style: italic; color: var(--muted); font-size: 0.85rem; }
+  .q-feedback {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.ok { background: #ecfdf5; border-left: 4px solid #10b981; }
+  .q-feedback.no { background: #fef2f2; border-left: 4px solid #ef4444; }
+
+  /* ================= MODULE 4: 45-TERM IUPAC GLOSSARY ================= */
+  .gloss-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .gloss-search {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.94rem;
+    background: #ffffff;
+  }
+  .gloss-search:focus { outline: none; border-color: var(--teal); }
+  .gloss-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+  .gloss-item {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--obsidian);
+    border-radius: 10px;
+    padding: 10px 13px;
+    box-shadow: 0 2px 8px rgba(15, 29, 50, 0.04);
+  }
+  .gloss-item:hover { border-left-color: var(--crimson); }
+  .gloss-term { font-weight: 800; color: var(--obsidian); font-size: 0.95rem; }
+  .gloss-def { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid #dfd3ba;
+  }
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="images/dtv_logo.png" alt="DTV Education Logo">
+      <div>
+        <div class="brand-title">
+          <span class="en-only">THE HUMAN BODY · VOL 1: FRAMEWORK &amp; MOTION</span>
+          <span class="vn-only"> · TẬP 1: BỘ KHUNG &amp; VẬN ĐỘNG</span>
+        </div>
+        <div class="brand-sub">DTV Education Interactive Bilingual Visual Atlas · dtvedu.id.vn</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="both" type="button">EN–VN</button>
+        <button class="lang-btn" data-lang="en" type="button">English</button>
+        <button class="lang-btn" data-lang="vn" type="button">Tiếng Việt</button>
+      </div>
+      <div class="progress-pill" id="global-progress">0 / 52 Explored</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-wrap">
+  <div class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="explorer" type="button">
+      <span>🔬</span>
+      <span class="en-only">Atlas Explorer</span>
+      <span class="vn-only">Khám Phá Atlas</span>
+      <span class="tab-badge">6 Plates · 52 Pins</span>
+    </button>
+    <button class="nav-tab" data-tab="lab" type="button">
+      <span>⚡</span>
+      <span class="en-only">Live Physiology Lab</span>
+      <span class="vn-only">Mô Phỏng Tương Tác</span>
+      <span class="tab-badge">2 Sims</span>
+    </button>
+    <button class="nav-tab" data-tab="quiz" type="button">
+      <span>🏆</span>
+      <span class="en-only">Bilingual Challenge</span>
+      <span class="vn-only">Thử Tài 12 Câu</span>
+      <span class="tab-badge">12 Qs</span>
+    </button>
+    <button class="nav-tab" data-tab="glossary" type="button">
+      <span>📖</span>
+      <span class="en-only">IUPAC Glossary</span>
+      <span class="vn-only">Từ Điển Thuật Ngữ</span>
+      <span class="tab-badge">45 Terms</span>
+    </button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ==================== TAB 1: INTERACTIVE ATLAS EXPLORER ==================== -->
+  <section id="tab-explorer" class="panel-section active">
+    <div class="plate-picker" id="plate-picker"></div>
+
+    <div class="explorer-grid">
+      <div class="stage-card">
+        <div class="stage-head">
+          <div>
+            <div class="stage-title en-only" id="stage-title-en"></div>
+            <div class="stage-sub vn-only vn-sub" id="stage-title-vn"></div>
+          </div>
+          <label class="study-toggle">
+            <input type="checkbox" id="study-mode-chk">
+            <span class="en-only">Self-Test Mode (Hide Tooltips)</span>
+            <span class="vn-only">Chế độ tự kiểm tra (Ẩn tên)</span>
+          </label>
+        </div>
+
+        <div class="plate-viewport">
+          <div class="plate-canvas" id="plate-canvas">
+            <img id="stage-img" src="" alt="Anatomical Plate">
+            <div id="pins-layer"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-stack">
+        <div class="detail-card">
+          <span class="detail-badge" id="detail-sys-badge">System 01</span>
+          <h2 class="detail-en en-only" id="detail-en">Tap any numbered pin</h2>
+          <div class="detail-vn vn-only vn-sub" id="detail-vn">Chạm vào bất kỳ điểm đánh số nào trên hình</div>
+          <div class="detail-desc">
+            <div class="en-only" id="detail-desc-en">Explore every verified anatomical landmark in English and Vietnamese.</div>
+            <div class="vn-p vn-only" id="detail-desc-vn">Chạm từng chốt đánh số trên hình giải phẫu 3D để xem tên song ngữ và chức năng sinh học chi tiết.</div>
+          </div>
+          <div class="hotspot-chips" id="hotspot-chips"></div>
+        </div>
+
+        <div class="hook-card" id="hook-extreme-box"></div>
+        <div class="hook-card teen" id="hook-teen-box"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: LIVE PHYSIOLOGY SIMULATORS ==================== -->
+  <section id="tab-lab" class="panel-section">
+    <div class="sim-grid">
+
+      <!-- SIMULATOR 1: SKIN THERMOREGULATION (5C - 40C) -->
+      <article class="sim-card">
+        <div class="sim-header">
+          <div>
+            <div class="sim-h-en en-only">1. Skin Thermoregulation Simulator</div>
+            <div class="sim-h-vn vn-only vn-sub">Mô phỏng Điều hòa thân nhiệt qua da (37 °C)</div>
+          </div>
+          <div class="sim-readout" id="thermo-temp-lbl">24 °C</div>
+        </div>
+
+        <div class="slider-box">
+          <input type="range" id="thermo-slider" min="5" max="40" value="24">
+          <div class="slider-labels">
+            <span>❄️ 5 °C (Cold · Lạnh)</span>
+            <span>🌤️ 24 °C (Comfort)</span>
+            <span>🔥 40 °C (Hot · Nóng)</span>
+          </div>
+        </div>
+
+        <svg id="sim-thermo-svg" viewBox="0 0 460 225" width="100%" height="auto" style="border-radius:10px; border:1px solid #e2e8f0; background:#ffffff;">
+          <!-- Air zone -->
+          <rect id="th-sky" x="0" y="0" width="460" height="72" fill="#f8fafc"/>
+          <!-- Skin layers -->
+          <rect x="0" y="72" width="460" height="22" fill="#f3c69f" stroke="#d99b66" stroke-width="0.9"/>
+          <rect x="0" y="94" width="460" height="96" fill="#fde8e8" stroke="#f5b7b1" stroke-width="0.9"/>
+          <rect x="0" y="190" width="460" height="35" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.8"/>
+
+          <!-- Goosebump warm air pocket (visible when cold) -->
+          <rect id="th-air-trap" x="42" y="34" width="106" height="36" rx="14" fill="#bae6fd" fill-opacity="0" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+          <!-- Hair shafts & arrector pili -->
+          <g id="th-hair-1">
+            <ellipse cx="72" cy="148" rx="6" ry="9" fill="#475569"/>
+            <path id="th-hair-shaft-1" d="M 72 146 L 84 72 L 104 42" fill="none" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>
+            <line id="th-pili-1" x1="76" y1="134" x2="104" y2="95" stroke="#b83b2a" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <g id="th-hair-2">
+            <ellipse cx="122" cy="148" rx="6" ry="9" fill="#475569"/>
+            <path id="th-hair-shaft-2" d="M 122 146 L 134 72 L 154 42" fill="none" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>
+            <line id="th-pili-2" x1="126" y1="134" x2="154" y2="95" stroke="#b83b2a" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- Blood arterioles & capillary loop (dynamically changes stroke-width!) -->
+          <path d="M 10 176 L 315 176" fill="none" stroke="#dc2626" id="th-main-vessel" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 205 176 L 205 110 Q 205 100 218 100 L 262 100 Q 275 100 275 110 L 275 176" fill="none" stroke="#ef4444" id="th-cap-loop" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M 275 176 L 345 176" fill="none" stroke="#2563eb" stroke-width="7.5" stroke-linecap="round"/>
+
+          <!-- Eccrine sweat gland -->
+          <path id="th-sweat-gland" d="M 388 72 L 388 134 C 372 141 408 148 380 156 C 366 164 410 170 385 179" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+          <g id="th-sweat-drops" opacity="0.3">
+            <circle cx="372" cy="50" r="4.2" fill="#0ea5e9"/>
+            <circle cx="388" cy="36" r="5" fill="#38bdf8"/>
+            <circle cx="404" cy="52" r="3.8" fill="#0ea5e9"/>
+          </g>
+          <!-- Heat waves -->
+          <g id="th-heat-waves" opacity="0.3">
+            <path d="M 218 66 Q 212 52 218 38" fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 244 66 Q 238 52 244 38" fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 270 66 Q 264 52 270 38" fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- Crisp labels -->
+          <text x="10" y="87" font-size="10.5" font-weight="800" fill="#7c2d12">Epidermis</text>
+          <text x="10" y="112" font-size="10.5" font-weight="800" fill="#9f1239">Dermis</text>
+          <text x="10" y="211" font-size="10.5" font-weight="800" fill="#92400e">Hypodermis (Fat)</text>
+          <text id="th-status-svg" x="230" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#0f1d32">BALANCED HOMEOSTASIS (37 °C)</text>
+        </svg>
+
+        <div class="meter-row">
+          <div class="meter-box">
+            <strong><span class="en-only">Capillary Blood Flow</span><span class="vn-only"> Lưu lượng mao mạch</span></strong>
+            <div class="meter-bar-bg"><div id="th-blood-bar" class="meter-bar-fill" style="width:55%; background:#dc2626;"></div></div>
+          </div>
+          <div class="meter-box">
+            <strong><span class="en-only">Sweat Cooling</span><span class="vn-only"> Tiết mồ hôi hạ nhiệt</span></strong>
+            <div class="meter-bar-bg"><div id="th-sweat-bar" class="meter-bar-fill" style="width:20%; background:#0284c7;"></div></div>
+          </div>
+        </div>
+
+        <div class="sim-explain" id="thermo-explain"></div>
+      </article>
+
+      <!-- SIMULATOR 2: ANTAGONISTIC BICEPS / TRICEPS LEVER (35 deg - 170 deg) -->
+      <article class="sim-card">
+        <div class="sim-header">
+          <div>
+            <div class="sim-h-en en-only">2. Antagonistic Arm Lever Simulator</div>
+            <div class="sim-h-vn vn-only vn-sub">Mô phỏng Cặp cơ đối kháng Nhị đầu – Tam đầu</div>
+          </div>
+          <div class="sim-readout" id="arm-angle-lbl">90°</div>
+        </div>
+
+        <div class="slider-box">
+          <input type="range" id="arm-slider" min="35" max="170" value="90">
+          <div class="slider-labels">
+            <span>💪 35° (Full Flexion · Gập tối đa)</span>
+            <span>90°</span>
+            <span>📏 170° (Extension · Duỗi thẳng)</span>
+          </div>
+        </div>
+
+        <svg id="sim-arm-svg" viewBox="0 0 460 225" width="100%" height="auto" style="border-radius:10px; border:1px solid #e2e8f0; background:#ffffff;">
+          <!-- Shoulder & Humerus -->
+          <circle cx="155" cy="36" r="13" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+          <rect x="148" y="36" width="14" height="108" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+
+          <!-- Dynamic Biceps (front / right of humerus) -->
+          <path id="arm-biceps" d="M 160 44 C 198 72 198 112 184 140 C 170 112 170 72 160 44 Z" fill="#dc2626" fill-opacity="0.88" stroke="#991b1b" stroke-width="1.5"/>
+
+          <!-- Dynamic Triceps (back / left of humerus) -->
+          <path id="arm-triceps" d="M 149 44 C 122 72 122 114 146 146 C 138 114 138 72 149 44 Z" fill="#fca5a5" fill-opacity="0.75" stroke="#dc2626" stroke-width="1.4"/>
+
+          <!-- Forearm rotating around elbow fulcrum (155, 144) -->
+          <g id="arm-forearm-group" transform="rotate(0 155 144)">
+            <line x1="155" y1="144" x2="295" y2="144" stroke="#475569" stroke-width="13" stroke-linecap="round"/>
+            <line x1="155" y1="144" x2="295" y2="144" stroke="#f8fafc" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="305" cy="144" r="13" fill="#0f1d32"/>
+            <text x="305" y="148" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fde68a">LOAD</text>
+          </g>
+
+          <!-- Elbow Fulcrum Joint -->
+          <circle cx="155" cy="144" r="11" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+          <circle cx="155" cy="144" r="3.5" fill="#b45309"/>
+
+          <!-- Labels -->
+          <text x="16" y="76" font-size="12" font-weight="800" fill="#0f1d32">Triceps</text>
+          <text id="arm-tri-state" x="16" y="92" font-size="11" font-weight="800" fill="#0e7490">RELAXING</text>
+          <text x="16" y="106" font-size="10" font-style="italic" fill="#64748b">Cơ tam đầu</text>
+
+          <text x="236" y="48" font-size="12" font-weight="800" fill="#b83b2a">Biceps brachii</text>
+          <text id="arm-bi-state" x="236" y="64" font-size="11" font-weight="800" fill="#b83b2a">CONTRACTING</text>
+          <text x="236" y="78" font-size="10" font-style="italic" fill="#64748b">Cơ nhị đầu cánh tay</text>
+
+          <text x="155" y="176" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">Fulcrum · Khuỷu tay</text>
+        </svg>
+
+        <div class="meter-row">
+          <div class="meter-box">
+            <strong><span class="en-only">Biceps Contraction</span><span class="vn-only"> Co cơ nhị đầu</span>: <span id="bi-pct">59%</span></strong>
+            <div class="meter-bar-bg"><div id="bi-bar" class="meter-bar-fill" style="width:59%; background:#b83b2a;"></div></div>
+          </div>
+          <div class="meter-box">
+            <strong><span class="en-only">Triceps Contraction</span><span class="vn-only"> Co cơ tam đầu</span>: <span id="tri-pct">41%</span></strong>
+            <div class="meter-bar-bg"><div id="tri-bar" class="meter-bar-fill" style="width:41%; background:#0e7490;"></div></div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <button class="btn-primary" id="arm-auto-btn" type="button">▶ Auto Curl / Tự động gập–duỗi</button>
+          <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Muscles ONLY pull — never push!</span>
+        </div>
+
+        <div class="sim-explain" id="arm-explain"></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 12-QUESTION BILINGUAL QUIZ ==================== -->
+  <section id="tab-quiz" class="panel-section">
+    <div class="quiz-wrap">
+      <div class="quiz-top">
+        <div>
+          <strong style="font-family:Georgia,serif; font-size:1.1rem; color:var(--obsidian);">
+            <span class="en-only">Volume 1 Anatomy Challenge</span>
+            <span class="vn-only"> · Thử Tài Giải Phẫu Tập 1</span>
+          </strong>
+        </div>
+        <div class="quiz-stats">
+          <span class="q-stat" id="q-counter">1 / 12</span>
+          <span class="q-stat" id="q-score">Score: 0</span>
+          <span class="q-stat" id="q-streak">🔥 Streak: 0</span>
+        </div>
+      </div>
+
+      <div class="q-progress-track"><div class="q-progress-fill" id="q-progress-fill" style="width:8%;"></div></div>
+
+      <div id="quiz-body"></div>
+      <div id="quiz-feedback" class="q-feedback"></div>
+
+      <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn-primary" id="q-restart-btn" type="button" style="background:#475569;">↺ Restart / Làm lại</button>
+        <button class="btn-primary" id="q-next-btn" type="button" style="display:none;">Next Question / Câu tiếp →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 45-TERM IUPAC GLOSSARY ==================== -->
+  <section id="tab-glossary" class="panel-section">
+    <div class="gloss-toolbar">
+      <input type="search" id="gloss-search" class="gloss-search" placeholder="Search 45 IUPAC terms (e.g., melanin, femur, ATP, tủy đỏ, cơ tim)...">
+      <span class="q-stat" id="gloss-count">45 / 45</span>
+    </div>
+    <div class="gloss-cards" id="gloss-cards"></div>
+  </section>
+
+  <footer class="footer-note">
+    <strong>DTV Human Body Visual Atlas — Volume 1: Framework &amp; Motion (Hybrid 2-in-1)</strong> · Published by DTV Education (dtvedu.id.vn) · GDPT 2018 IUPAC Standard
+  </footer>
+</main>
+
+<script>
+const ATLAS_DATA = {"series": "DTV Human Body Visual Atlas (Bilingual EN-VN)", "volume": 1, "volume_title_en": "Framework & Motion", "volume_title_vn": "Bộ Khung & Vận Động", "publisher": "DTV Education (dtvedu.id.vn)", "total_pdf_pages": 12, "total_plates": 25, "total_svgs": 7, "interactive_plates": [{"id": "hero_skin_3d", "system": "skin", "title_en": "3D Skin Cross-Section Architecture", "title_vn": "Cấu tạo cắt lớp 3D của da người", "file": "plates/hero_skin_3d.png", "hotspots": [{"x_pct": 27, "y_pct": 22, "en": "Hair shaft", "vn": "Thân lông", "color": "#0f1d32", "desc_en": "Dead keratinized filament emerging above skin for warmth and sensing.", "desc_vn": "Sợi keratin nhô lên bề mặt da giúp giữ ấm và tăng nhạy cảm xúc giác."}, {"x_pct": 12, "y_pct": 33, "en": "Epidermis", "vn": "Biểu bì", "color": "#b83b2a", "desc_en": "Outer avascular barrier (~28-day turnover) shielding against microbes and UV.", "desc_vn": "Lớp ngoài cùng không có mạch máu, tái tạo mỗi ~28 ngày, chống thấm và cản tia UV."}, {"x_pct": 16, "y_pct": 50, "en": "Sebaceous gland", "vn": "Tuyến bã nhờn", "color": "#b45309", "desc_en": "Secretes oily sebum to waterproof skin; clogs easily during puberty.", "desc_vn": "Tiết chất bã nhờn giữ ẩm da tóc; dễ bít tắc tạo mụn ở tuổi dậy thì."}, {"x_pct": 33, "y_pct": 57, "en": "Arrector pili muscle", "vn": "Cơ dựng lông", "color": "#b83b2a", "desc_en": "Tiny smooth muscle that contracts in cold or fear, creating goosebumps.", "desc_vn": "Cơ trơn nhỏ co lại khi lạnh hoặc sợ hãi, kéo dựng lông tạo hiện tượng nổi da gà."}, {"x_pct": 20, "y_pct": 66, "en": "Hair follicle", "vn": "Nang lông", "color": "#0f1d32", "desc_en": "Living dermal pocket where dividing matrix cells grow each hair.", "desc_vn": "Túi nang nằm sâu trong trung bì nơi tế bào mầm phân chia tạo sợi lông tóc."}, {"x_pct": 61, "y_pct": 37, "en": "Sweat pore", "vn": "Lỗ mồ hôi", "color": "#0e7490", "desc_en": "Microscopic surface opening releasing watery sweat to cool the body.", "desc_vn": "Lỗ nhỏ trên bề mặt biểu bì dẫn mồ hôi thoát ra ngoài để bay hơi hạ nhiệt."}, {"x_pct": 87, "y_pct": 42, "en": "Sensory nerve", "vn": "Thần kinh cảm giác", "color": "#a16207", "desc_en": "Carries touch, heat, cold, and pain electrical signals to the brain.", "desc_vn": "Dẫn truyền xung thần kinh về cảm giác chạm, nóng, lạnh và đau về não."}, {"x_pct": 72, "y_pct": 51, "en": "Capillary network", "vn": "Mạng mao mạch", "color": "#dc2626", "desc_en": "Dilates in heat to radiate warmth; constricts in cold to save core heat.", "desc_vn": "Giãn rộng khi nóng để tỏa nhiệt, co hẹp khi lạnh để bảo toàn nhiệt độ lõi."}, {"x_pct": 63, "y_pct": 72, "en": "Eccrine sweat gland", "vn": "Tuyến mồ hôi", "color": "#0e7490", "desc_en": "Coiled tubular gland producing watery sweat for thermoregulation.", "desc_vn": "Tuyến ống cuộn tiết mồ hôi nước giúp cơ thể giữ ổn định mức 37 °C."}, {"x_pct": 74, "y_pct": 81, "en": "Hypodermis (fat)", "vn": "Hạ bì (mô mỡ)", "color": "#b45309", "desc_en": "Deep adipose cushion storing energy, insulating heat, and absorbing impact.", "desc_vn": "Lớp mô mỡ hạ bì dự trữ năng lượng, cách nhiệt và giảm chấn động cơ học."}], "img_uri": "images/hero_skin_3d.jpg", "w": 895, "h": 1000}, {"id": "hero_skeleton_full", "system": "skeletal", "title_en": "Full Human Skeleton (206 Bones)", "title_vn": "Bộ xương người trưởng thành (206 xương)", "file": "plates/hero_skeleton_full.png", "hotspots": [{"x_pct": 44, "y_pct": 6, "en": "Cranium", "vn": "Hộp sọ", "color": "#0f1d32", "desc_en": "Interlocking flat skull bones forming a rigid helmet around the brain.", "desc_vn": "Các xương dẹt khớp bất động tạo thành chiếc mũ bảo hiểm kiên cố bọc não."}, {"x_pct": 37, "y_pct": 19.5, "en": "Clavicle", "vn": "Xương đòn", "color": "#b83b2a", "desc_en": "S-shaped collarbone bracing the shoulder outward for wide arm reach.", "desc_vn": "Xương đòn hình chữ S chống đỡ đai vai giúp cánh tay cử động linh hoạt."}, {"x_pct": 23, "y_pct": 30, "en": "Humerus", "vn": "Xương cánh tay", "color": "#0f1d32", "desc_en": "Upper arm long bone linking the ball-and-socket shoulder to the elbow.", "desc_vn": "Xương cánh tay nối khớp chỏm cầu ở vai với khớp bản lề ở khuỷu tay."}, {"x_pct": 17, "y_pct": 45, "en": "Radius & Ulna", "vn": "Xương quay & trụ", "color": "#0e7490", "desc_en": "Paired forearm bones rotating across each other to turn the palm.", "desc_vn": "Hai xương cẳng tay xoay chéo nhau giúp cổ tay úp – ngửa linh hoạt."}, {"x_pct": 36, "y_pct": 61, "en": "Femur", "vn": "Xương đùi", "color": "#b83b2a", "desc_en": "Body's longest, strongest bone—supports >1,800 kg of vertical compression.", "desc_vn": "Xương dài và khỏe nhất cơ thể, chịu được hơn 1.800 kg lực nén dọc."}, {"x_pct": 37, "y_pct": 82, "en": "Tibia & Fibula", "vn": "Xương chày & mác", "color": "#0f1d32", "desc_en": "Weight-bearing shinbone (tibia) paired with slender stabilizing fibula.", "desc_vn": "Xương chày chịu trọng lượng cơ thể kết hợp xương mác giữ vững cổ chân."}, {"x_pct": 50, "y_pct": 24.5, "en": "Sternum", "vn": "Xương ức", "color": "#b83b2a", "desc_en": "Flat breastbone anchoring the front of the rib cage over the heart.", "desc_vn": "Xương ức ở giữa ngực gắn kết các sụn sườn che chắn trực tiếp cho tim."}, {"x_pct": 63, "y_pct": 27, "en": "Rib cage (12 pairs)", "vn": "Lồng ngực (12 đôi)", "color": "#0f1d32", "desc_en": "Flexible bony cage shielding heart and lungs while expanding to breathe.", "desc_vn": "12 đôi xương sườn bảo vệ tim phổi và nâng lên hạ xuống khi hít thở."}, {"x_pct": 52, "y_pct": 37, "en": "Vertebral column", "vn": "Cột sống", "color": "#0e7490", "desc_en": "33 stacked vertebrae in an S-curve absorbing shock and guarding spinal cord.", "desc_vn": "33 đốt sống xếp cong hình chữ S giảm chấn động và bảo vệ tủy sống."}, {"x_pct": 63, "y_pct": 45, "en": "Pelvis", "vn": "Xương chậu", "color": "#b83b2a", "desc_en": "Basin-shaped hip girdle transferring upper-body weight to both legs.", "desc_vn": "Đai chậu truyền trọng lượng thân trên xuống hai chân và nâng đỡ nội tạng."}, {"x_pct": 62, "y_pct": 70.5, "en": "Patella", "vn": "Xương bánh chè", "color": "#0e7490", "desc_en": "Sesamoid kneecap improving quadriceps leverage when kicking or jumping.", "desc_vn": "Xương bánh chè tăng cánh tay đòn cho cơ tứ đầu đùi khi đá bóng, bật nhảy."}, {"x_pct": 62, "y_pct": 94, "en": "Foot bones", "vn": "Xương bàn chân", "color": "#0f1d32", "desc_en": "26 arched bones acting as a spring-loaded shock absorber with every step.", "desc_vn": "26 xương tạo vòm bàn chân đàn hồi giảm chấn động trong từng bước chạy."}], "img_uri": "images/hero_skeleton_full.jpg", "w": 431, "h": 1000}, {"id": "bone_long_cutaway", "system": "skeletal", "title_en": "Long Bone Cutaway (Femur)", "title_vn": "Cắt dọc cấu tạo xương dài (Xương đùi)", "file": "plates/bone_long_cutaway.png", "hotspots": [{"x_pct": 10, "y_pct": 10, "en": "Articular cartilage", "vn": "Sụn khớp", "color": "#0e7490", "desc_en": "Glassy smooth hyaline cartilage reducing friction inside moving joints.", "desc_vn": "Lớp sụn khớp trơn láng giảm ma sát và chống mài mòn đầu xương."}, {"x_pct": 48, "y_pct": 41, "en": "Compact bone", "vn": "Xương đặc", "color": "#0f1d32", "desc_en": "Dense outer wall built from concentric Haversian osteons rich in calcium.", "desc_vn": "Lớp xương đặc siêu cứng cấu tạo từ các hệ thống Havers đồng tâm giàu calcium."}, {"x_pct": 81, "y_pct": 46, "en": "Spongy bone & marrow", "vn": "Xương xốp & tủy đỏ", "color": "#b83b2a", "desc_en": "Honeycomb trabeculae keeping bone light while red marrow makes blood cells.", "desc_vn": "Mô xương xốp nhẹ và bền, chứa tủy đỏ sản sinh hồng cầu, bạch cầu, tiểu cầu."}, {"x_pct": 26, "y_pct": 52, "en": "Medullary cavity", "vn": "Khoang tủy vàng", "color": "#b45309", "desc_en": "Hollow shaft core storing energy-rich yellow fatty bone marrow.", "desc_vn": "Khoang rỗng giữa thân xương dài chứa tủy vàng giàu chất béo dự trữ."}, {"x_pct": 44, "y_pct": 73, "en": "Periosteum", "vn": "Màng xương", "color": "#0f1d32", "desc_en": "Living vascular outer membrane nourishing bone and thickening its diameter.", "desc_vn": "Màng xương giàu mạch máu giúp nuôi dưỡng, liền xương gãy và làm xương to ra."}, {"x_pct": 59, "y_pct": 65, "en": "Nutrient vessels", "vn": "Mạch máu nuôi xương", "color": "#dc2626", "desc_en": "Arteries and veins feeding oxygen and calcium deep into living bone cells.", "desc_vn": "Động mạch và tĩnh mạch cung cấp oxygen, dưỡng chất nuôi tế bào xương sống."}], "img_uri": "images/bone_long_cutaway.jpg", "w": 1000, "h": 343}, {"id": "joint_knee_synovial", "system": "skeletal", "title_en": "Synovial Knee Joint", "title_vn": "Cấu tạo khớp động (Khớp gối)", "file": "plates/joint_knee_synovial.png", "hotspots": [{"x_pct": 40, "y_pct": 17, "en": "Femur", "vn": "Xương đùi", "color": "#0f1d32", "desc_en": "Body's longest, strongest bone—supports >1,800 kg of vertical compression.", "desc_vn": "Xương dài và khỏe nhất cơ thể, chịu được hơn 1.800 kg lực nén dọc."}, {"x_pct": 22, "y_pct": 51, "en": "Synovial fluid", "vn": "Dịch khớp", "color": "#0e7490", "desc_en": "Egg-white-like lubricant nourishing cartilage and preventing bone grinding.", "desc_vn": "Dịch khớp sánh mịn giúp bôi trơn, giảm ma sát và nuôi dưỡng sụn khớp."}, {"x_pct": 24, "y_pct": 57, "en": "Meniscus", "vn": "Sụn chêm", "color": "#b45309", "desc_en": "C-shaped fibrocartilage shock pad cushioning the femur on the tibia.", "desc_vn": "Miếng sụn chêm hình chữ C phân tán lực nén và chống sốc cho khớp gối."}, {"x_pct": 65, "y_pct": 38, "en": "Joint cartilage", "vn": "Sụn khớp", "color": "#0e7490", "desc_en": "Smooth elastic cap letting bones glide almost effortlessly past each other.", "desc_vn": "Lớp sụn trơn đàn hồi giúp hai đầu xương trượt êm ái lên nhau."}, {"x_pct": 51, "y_pct": 51, "en": "Cruciate lig.", "vn": "Dây chằng chéo", "color": "#b83b2a", "desc_en": "Crossed ACL/PCL bands locking the knee against front-back slipping.", "desc_vn": "Cặp dây chằng chéo trước–sau giữ khớp gối không bị trượt lệch khi xoay người."}, {"x_pct": 55, "y_pct": 76, "en": "Tibia", "vn": "Xương chày", "color": "#0f1d32", "desc_en": "Primary weight-bearing shinbone supporting the knee joint from below.", "desc_vn": "Xương chày nâng đỡ toàn bộ tải trọng của khớp gối từ phía dưới."}], "img_uri": "images/joint_knee_synovial.jpg", "w": 607, "h": 1000}, {"id": "hero_muscles_full", "system": "muscular", "title_en": "Superficial Muscular System (600+ Muscles)", "title_vn": "Hệ cơ vân toàn thân (>600 cơ)", "file": "plates/hero_muscles_full.png", "hotspots": [{"x_pct": 46, "y_pct": 17, "en": "Sternocleidomastoid", "vn": "Cơ ức–đòn–chũm", "color": "#0e7490", "desc_en": "Twin neck strap muscles turning and tilting your head smoothly.", "desc_vn": "Đôi cơ ức–đòn–chũm giúp cúi đầu và xoay cổ linh hoạt sang hai bên."}, {"x_pct": 27, "y_pct": 23, "en": "Deltoid", "vn": "Cơ delta (vai)", "color": "#b83b2a", "desc_en": "Triangular shoulder cap lifting your arm forward, sideways, and back.", "desc_vn": "Cơ delta hình tam giác bao vai giúp giơ tay lên trước, ngang và ra sau."}, {"x_pct": 26, "y_pct": 32, "en": "Biceps brachii", "vn": "Cơ nhị đầu cánh tay", "color": "#b83b2a", "desc_en": "Anterior upper-arm flexor—contracts to bend the elbow and lift loads.", "desc_vn": "Cơ nhị đầu ở mặt trước cánh tay, co lại kéo xương quay lên để gập khuỷu tay."}, {"x_pct": 20, "y_pct": 42, "en": "Forearm flexors", "vn": "Cơ gấp cẳng tay", "color": "#0f1d32", "desc_en": "Dense muscle group powering strong finger grip and wrist flexion.", "desc_vn": "Nhóm cơ gấp cẳng tay tạo lực nắm bàn tay, cầm bút và kéo xà."}, {"x_pct": 38, "y_pct": 59, "en": "Quadriceps femoris", "vn": "Cơ tứ đầu đùi", "color": "#b83b2a", "desc_en": "Four-headed front thigh powerhouse extending the knee to run and jump.", "desc_vn": "Nhóm 4 đầu cơ cực khỏe ở mặt trước đùi giúp duỗi gối khi chạy, sút bóng."}, {"x_pct": 37, "y_pct": 80, "en": "Tibialis anterior", "vn": "Cơ chày trước", "color": "#0e7490", "desc_en": "Front shin muscle lifting the foot upward (dorsiflexion) when walking.", "desc_vn": "Cơ chày trước nhấc mũi bàn chân lên để không bị vấp khi bước đi."}, {"x_pct": 61, "y_pct": 18, "en": "Trapezius", "vn": "Cơ thang", "color": "#0f1d32", "desc_en": "Diamond-shaped upper back muscle elevating and stabilizing shoulder blades.", "desc_vn": "Cơ thang vùng vai – gáy nâng đỡ đầu và cố định hai xương bả vai."}, {"x_pct": 59, "y_pct": 25, "en": "Pectoralis major", "vn": "Cơ ngực lớn", "color": "#b83b2a", "desc_en": "Fan-shaped chest muscle driving pushing, throwing, and hugging motions.", "desc_vn": "Cơ ngực lớn hình cánh quạt tạo lực đẩy (hít đất), ném bóng và khép tay."}, {"x_pct": 55, "y_pct": 35, "en": "Rectus abdominis", "vn": "Cơ thẳng bụng", "color": "#b45309", "desc_en": "Segmented 'six-pack' core muscle flexing the trunk and protecting organs.", "desc_vn": "Cơ thẳng bụng tạo múi giúp gập thân, giữ thăng bằng và bảo vệ nội tạng."}, {"x_pct": 63, "y_pct": 40, "en": "External oblique", "vn": "Cơ chéo bụng ngoài", "color": "#0e7490", "desc_en": "Side-waist muscle twisting the torso and stabilizing posture.", "desc_vn": "Cơ chéo bụng ngoài giúp xoay thân mình và giữ vững cột sống khi vận động."}, {"x_pct": 59, "y_pct": 56, "en": "Sartorius", "vn": "Cơ may (dài nhất)", "color": "#0f1d32", "desc_en": "Longest muscle in the human body—crosses thigh to sit cross-legged.", "desc_vn": "Cơ dài nhất cơ thể người, vắt chéo đùi giúp bắt chéo chân linh hoạt."}, {"x_pct": 61, "y_pct": 70, "en": "Patellar tendon", "vn": "Gân bánh chè", "color": "#475569", "desc_en": "Tough collagen cord linking kneecap to tibia to transmit kicking force.", "desc_vn": "Dải gân collagen siêu bền truyền lực từ cơ tứ đầu đùi xuống cẳng chân."}], "img_uri": "images/hero_muscles_full.jpg", "w": 503, "h": 1000}, {"id": "muscle_nmj", "system": "muscular", "title_en": "Neuromuscular Junction (Motor End Plate)", "title_vn": "Xináp thần kinh – cơ (Tấm vận động)", "file": "plates/muscle_nmj.png", "hotspots": [{"x_pct": 37, "y_pct": 22, "en": "Myelinated axon", "vn": "Sợi trục có myelin", "color": "#b45309", "desc_en": "Insulated motor neuron wire speeding electrical commands to muscle.", "desc_vn": "Sợi trục bọc bao myelin truyền xung điện vận động cực nhanh từ tủy sống."}, {"x_pct": 45, "y_pct": 61, "en": "Synaptic knob", "vn": "Chùy xináp", "color": "#0e7490", "desc_en": "Swollen nerve tip loaded with acetylcholine (ACh) neurotransmitter vesicles.", "desc_vn": "Đầu phình tận cùng của nơron vận động chứa hàng nghìn túi acetylcholine."}, {"x_pct": 24, "y_pct": 80, "en": "Striated muscle fiber", "vn": "Sợi cơ vân", "color": "#b83b2a", "desc_en": "Multinucleated muscle cell packed with striped actin–myosin sarcomeres.", "desc_vn": "Tế bào cơ vân đa nhân chứa dày đặc các tơ cơ actin–myosin co giãn."}, {"x_pct": 54, "y_pct": 37, "en": "Axon branches", "vn": "Nhánh tận nơron", "color": "#b45309", "desc_en": "Terminal forks activating multiple muscle fibers as a single motor unit.", "desc_vn": "Các nhánh tận phân bố tới nhiều sợi cơ tạo thành một đơn vị vận động."}, {"x_pct": 46, "y_pct": 64, "en": "ACh vesicles", "vn": "Túi acetylcholine", "color": "#0e7490", "desc_en": "Microscopic sacs releasing acetylcholine across the synaptic cleft.", "desc_vn": "Các túi nhỏ phóng thích chất dẫn truyền thần kinh acetylcholine vào khe xináp."}, {"x_pct": 53, "y_pct": 71, "en": "Motor end plate", "vn": "Tấm vận động (Thụ thể)", "color": "#b83b2a", "desc_en": "Folded muscle membrane packed with receptors that trigger contraction.", "desc_vn": "Vùng màng sợi cơ gấp nếp dày đặc thụ thể tiếp nhận tín hiệu kích hoạt co cơ."}], "img_uri": "images/muscle_nmj.jpg", "w": 1000, "h": 961}], "hooks": {"skin_extreme": {"en_title": "BODY EXTREME · 35,000 CELLS A MINUTE!", "vn_title": "SỰ THẬT BẤT NGỜ · RỤNG 35.000 TẾ BÀO MỖI PHÚT!", "en_body": "You shed 30,000–40,000 dead epidermal cells every single minute (~9 kg of skin in a lifetime)—a big share of household dust is recycled skin!", "vn_body": "Mỗi phút da bạn âm thầm bong ra 30.000–40.000 tế bào chết (~9 kg da suốt đời), góp phần lớn vào lớp bụi mịn trong phòng ngủ!"}, "skin_teen_scab": {"en_title": "TEEN RULE · NEVER PICK A SCAB!", "vn_title": "CHUYỆN TUỔI HỌC TRÒ · ĐỪNG BÓC VẢY VẾT THƯƠNG!", "en_body": "A scab is a living biological bandage shielding fresh keratinocytes underneath. Picking it rips away new tissue, invites bacteria, and leaves a dark scar.", "vn_body": "Lớp vảy là “băng gạc sinh học” che chở lớp da non đang mọc bên dưới. Bóc vảy sớm sẽ làm rách mô mới, dễ nhiễm khuẩn và để lại sẹo thâm."}, "skin_teen_acne": {"en_title": "TEEN REAL-LIFE · WHY PUBERTY BRINGS ACNE", "vn_title": "CHUYỆN TUỔI DẬY THÌ · VÌ SAO HAY NỔI MỤN TRỨNG CÁ?", "en_body": "Puberty hormones boost sebum oil. Mixed with dead keratin cells, oil plugs the pore and feeds C. acnes bacteria. Wash gently twice daily—never pop pimples!", "vn_body": "Hormone dậy thì làm tuyến bã nhờn tăng tiết dầu, quyện tế bào chết gây bít lỗ chân lông và viêm. Hãy rửa mặt dịu nhẹ 2 lần/ngày và tuyệt đối không tự nặn mụn!"}, "bone_extreme": {"en_title": "BODY EXTREME · STRONGER THAN CONCRETE!", "vn_title": "SỰ THẬT BẤT NGỜ · CHỊU LỰC VƯỢT BÊ TÔNG!", "en_body": "Ounce for ounce, compact bone resists compression up to 4× better than concrete. A healthy adult femur can support over 1,800 kg of vertical force—yet babies start with ~270–300 bones that fuse into 206!", "vn_body": "Tính theo cùng khối lượng, xương đặc chịu nén gấp ~4 lần bê tông. Xương đùi người trưởng thành chịu được hơn 1.800 kg lực dọc; trẻ sơ sinh có ~270–300 xương rồi hợp nhất thành 206!"}, "bone_teen_height": {"en_title": "TEEN GOLDEN WINDOW · GROWING TALLER!", "vn_title": "GIAI ĐOẠN VÀNG TĂNG CHIỀU CAO TUỔI DẬY THÌ!", "en_body": "Between ages 11–18, epiphyseal growth plates actively build new bone before fusing in late adolescence. Deep sleep (growth hormone peaks 22:00–02:00), jumping sports, calcium, and vitamin D unlock maximum height!", "vn_body": "Từ 11–18 tuổi, sụn tăng trưởng hoạt động mạnh trước khi cốt hóa hoàn toàn. Ngủ sớm (hormone tăng trưởng tiết đỉnh 22h–2h), chơi bóng rổ/bơi lội, đủ calcium và vitamin D giúp bứt phá chiều cao!"}, "muscle_extreme": {"en_title": "BODY EXTREME · 600+ MOTORS & 100,000 BEATS/DAY!", "vn_title": "SỰ THẬT BẤT NGỜ · HƠN 600 ĐỘNG CƠ & 100.000 NHỊP TIM/NGÀY!", "en_body": "Over 600 skeletal muscles make up ~40% of body mass. Smiling uses ~17 facial muscles, while your cardiac muscle beats ~100,000 times daily (~3 billion beats in a lifetime) without a single rest break!", "vn_body": "Hơn 600 cơ vân chiếm ~40% khối lượng cơ thể. Một nụ cười dùng ~17 cơ mặt, còn cơ tim đập ~100.000 lần mỗi ngày (~3 tỉ nhịp suốt đời) mà không bao giờ nghỉ!"}, "muscle_teen_sport": {"en_title": "TEEN SPORTS CARE · CRAMPS, WARM-UP & R.I.C.E.", "vn_title": "BÍ KÍP THỂ THAO HỌC ĐƯỜNG · CHUỘT RÚT & SƠ CỨU R.I.C.E.", "en_body": "Warm up 5–10 min before PE to boost muscle blood flow. If you sprain an ankle, apply R.I.C.E.: Rest (Nghỉ), Ice 15 min (Chườm lạnh), Compression (Băng ép nhẹ), Elevation (Kê cao chân).", "vn_body": "Khởi động 5–10 phút trước giờ thể dục giúp tăng tuần hoàn cơ, tránh chuột rút. Khi bong gân, áp dụng ngay R.I.C.E.: Nghỉ ngơi – Chườm lạnh 15 phút – Băng ép nhẹ – Kê cao chi."}}, "glossary": [{"term": "Acetylcholine (ACh)", "vn": "Chất dẫn truyền thần kinh kích hoạt co cơ tại xináp."}, {"term": "Actin", "vn": "Tơ cơ mảnh trượt vào giữa tơ myosin khi cơ co."}, {"term": "Adipose tissue", "vn": "Mô mỡ hạ bì cách nhiệt, giảm chấn và dự trữ năng lượng."}, {"term": "Aerobic respiration", "vn": "Hô hấp hiếu khí dùng oxygen tạo nhiều ATP cho vận động bền."}, {"term": "Anaerobic respiration", "vn": "Hô hấp kị khí thiếu oxygen tạo ít ATP, sinh lactic acid."}, {"term": "Antagonistic pair", "vn": "Cặp cơ đối kháng (nhị đầu – tam đầu): cơ này co, cơ kia giãn."}, {"term": "Appendicular skeleton", "vn": "Xương chi (126 xương): đai vai, đai hông và xương tay chân."}, {"term": "Arrector pili", "vn": "Cơ dựng lông co lại khi lạnh gây hiện tượng nổi da gà."}, {"term": "Articular cartilage", "vn": "Sụn khớp trơn bọc đầu xương, giảm ma sát và chống sốc."}, {"term": "ATP", "vn": "Đồng tiền năng lượng trực tiếp cung cấp cho mọi nhịp co cơ."}, {"term": "Axial skeleton", "vn": "Xương trục (80 xương): hộp sọ, cột sống, xương ức, lồng ngực."}, {"term": "Biceps brachii", "vn": "Cơ nhị đầu cánh tay ở mặt trước, co lại để gập khuỷu tay."}, {"term": "Calcium (Ca²⁺)", "vn": "Khoáng chất làm cứng xương và kích hoạt cầu nối co cơ."}, {"term": "Cardiac muscle", "vn": "Cơ tim: có vân, phân nhánh, tự động và không biết mỏi."}, {"term": "Collagen", "vn": "Protein sợi bền chắc tạo độ đàn hồi cho da, gân và xương."}, {"term": "Compact bone", "vn": "Mô xương đặc thân xương dài gồm các hệ Havers siêu cứng."}, {"term": "Cranium", "vn": "Hộp sọ gồm các xương dẹt khớp bất động bảo vệ não bộ."}, {"term": "Dermis", "vn": "Trung bì da chứa mạch máu, thần kinh, nang lông và tuyến."}, {"term": "Eccrine sweat gland", "vn": "Tuyến mồ hôi tiết nước – muối giúp bay hơi hạ thân nhiệt."}, {"term": "Epidermis", "vn": "Biểu bì: lớp da ngoài cùng giàu keratin và sắc tố melanin."}, {"term": "Epiphyseal plate", "vn": "Đĩa sụn tăng trưởng ở đầu xương dài giúp tăng chiều cao."}, {"term": "Fascicle", "vn": "Bó sợi cơ vân được bọc màng liên kết bên trong bắp cơ."}, {"term": "Femur", "vn": "Xương đùi — xương dài nhất, nặng nhất và chịu lực khỏe nhất."}, {"term": "Fracture callus", "vn": "Can xương (sụn – xương mới) bắc cầu hàn gắn vết xương gãy."}, {"term": "Haversian osteon", "vn": "Hệ thống Havers: đơn vị trụ đồng tâm của mô xương đặc."}, {"term": "Homeostasis", "vn": "Cân bằng nội môi giữ ổn định thân nhiệt (37 °C) và nội dịch."}, {"term": "Hypodermis", "vn": "Hạ bì giàu mô mỡ giúp cách nhiệt và đệm bảo vệ cơ quan."}, {"term": "Keratin", "vn": "Protein sừng chống thấm tạo biểu bì, tóc và móng tay."}, {"term": "Lactic acid", "vn": "Acid tích tụ tạm thời trong cơ khi chạy nước rút thiếu oxygen."}, {"term": "Ligament", "vn": "Dây chằng: dải mô liên kết nối xương với xương giữ vững khớp."}, {"term": "Melanin", "vn": "Sắc tố nâu–đen hấp thụ tia UV, bảo vệ DNA tế bào da."}, {"term": "Meniscus", "vn": "Sụn chêm chữ C trong khớp gối giúp phân tán lực nén."}, {"term": "Myofibril", "vn": "Tơ cơ nằm dọc trong sợi cơ gồm hàng nghìn sarcomere."}, {"term": "Myosin", "vn": "Tơ cơ dày có đầu cầu dùng ATP kéo tơ actin trượt vào giữa."}, {"term": "Neuromuscular junction", "vn": "Xináp thần kinh – cơ truyền lệnh từ nơron tới sợi cơ."}, {"term": "Osteoblast", "vn": "Tạo cốt bào tổng hợp collagen và lắng đọng calcium tạo xương."}, {"term": "Osteoclast", "vn": "Hủy cốt bào phân giải mô xương cũ để tái tạo, sửa chữa xương."}, {"term": "Osteocyte", "vn": "Tế bào xương trưởng thành nằm trong hốc của mô xương đặc."}, {"term": "Periosteum", "vn": "Màng xương giàu mạch máu nuôi xương và giúp xương to ra."}, {"term": "Red bone marrow", "vn": "Tủy đỏ trong xương xốp sản sinh hồng cầu, bạch cầu, tiểu cầu."}, {"term": "Sarcomere", "vn": "Đơn vị co cơ cơ bản nằm giữa hai đĩa Z liên tiếp."}, {"term": "Sebaceous gland", "vn": "Tuyến bã nhờn tiết dầu giữ ẩm; dễ bít tắc tạo mụn dậy thì."}, {"term": "Smooth muscle", "vn": "Cơ trơn không vân ở thành ruột, mạch máu; co chậm, tự động."}, {"term": "Synovial fluid", "vn": "Dịch khớp bôi trơn khoang khớp động và nuôi sụn khớp."}, {"term": "Tendon", "vn": "Gân: dải collagen siêu bền gắn đầu bắp cơ vào xương."}], "quiz": [{"id": 1, "system": "skin", "q_en": "Which skin layer contains blood vessels, sweat glands, sensory receptors, and hair follicles?", "q_vn": "Lớp da nào chứa mạng mao mạch máu, tuyến mồ hôi, thụ thể cảm giác và nang lông?", "options": [["Epidermis", "Biểu bì"], ["Dermis", "Trung bì"], ["Stratum corneum", "Lớp sừng"], ["Cuticle", "Lớp biểu bì móng"]], "answer": 1, "exp_en": "The dermis (middle layer) is rich in collagen, blood vessels, nerves, sweat glands, and hair follicles; the epidermis above has no blood vessels.", "exp_vn": "Trung bì (lớp giữa) giàu sợi collagen, mạch máu, dây thần kinh, tuyến mồ hôi và nang lông; lớp biểu bì phía trên không có mạch máu."}, {"id": 2, "system": "skin", "q_en": "On a hot 38 °C afternoon, how does your skin cool your core body temperature back to 37 °C?", "q_vn": "Vào buổi chiều nắng nóng 38 °C, da làm mát thân nhiệt về mức 37 °C bằng cơ chế nào?", "options": [["Vasoconstriction + shivering", "Co mạch máu dưới da + run cơ"], ["Vasodilation + eccrine sweating", "Giãn mạch máu dưới da + tiết mồ hôi bay hơi"], ["Piloerection (goosebumps)", "Co cơ dựng lông (nổi da gà)"], ["Thickening the adipose layer", "Làm dày lớp mô mỡ hạ bì"]], "answer": 1, "exp_en": "Arterioles dilate (vasodilation) to radiate heat at the surface while sweat evaporates to carry excess thermal energy away.", "exp_vn": "Tiểu động mạch giãn rộng đưa nhiều máu lên gần bề mặt tỏa nhiệt, đồng thời mồ hôi bay hơi lấy đi nhiệt lượng dư thừa."}, {"id": 3, "system": "skin", "q_en": "Why does a teenager frequently develop acne during puberty?", "q_vn": "Vì sao học sinh tuổi dậy thì thường dễ bị mụn trứng cá?", "options": [["Sweat glands stop working completely", "Tuyến mồ hôi ngừng hoạt động hoàn toàn"], ["Hormones boost sebum oil, plugging pores with dead keratin cells", "Hormone tăng tiết bã nhờn quyện tế bào sừng làm bít tắc nang lông"], ["Melanin blocks capillary blood flow", "Sắc tố melanin làm tắc nghẽn mao mạch máu"], ["Epidermis stops renewing every 28 days", "Biểu bì ngừng tái tạo theo chu kì 28 ngày"]], "answer": 1, "exp_en": "Puberty hormones enlarge sebaceous glands; excess sebum + dead cells clog the follicle, allowing acne bacteria to trigger inflammation.", "exp_vn": "Hormone dậy thì kích thích tuyến bã nhờn tiết nhiều dầu; dầu thừa quyện tế bào chết gây bít lỗ chân lông và viêm nang lông."}, {"id": 4, "system": "skin", "q_en": "Which burn degree damages both the epidermis and dermis, forming painful fluid-filled blisters?", "q_vn": "Độ bỏng nào gây tổn thương cả biểu bì lẫn trung bì và tạo bọng nước rất đau rát?", "options": [["1st-degree burn", "Bỏng độ I"], ["2nd-degree burn", "Bỏng độ II"], ["3rd-degree burn", "Bỏng độ III"], ["Superficial scrape", "Trầy xước nông"]], "answer": 1, "exp_en": "2nd-degree (partial-thickness) burns reach the dermis, producing blisters and intense pain because dermal nerve endings remain active.", "exp_vn": "Bỏng độ II tổn thương xuống trung bì, gây phồng rộp bọng nước và rất đau do các đầu dây thần kinh cảm giác vẫn còn hoạt động."}, {"id": 5, "system": "skeletal", "q_en": "How are the 206 adult human bones divided between the axial and appendicular skeletons?", "q_vn": "206 chiếc xương của người trưởng thành được chia thành xương trục và xương chi theo tỉ lệ nào?", "options": [["100 axial / 106 appendicular", "100 xương trục / 106 xương chi"], ["80 axial / 126 appendicular", "80 xương trục / 126 xương chi"], ["126 axial / 80 appendicular", "126 xương trục / 80 xương chi"], ["60 axial / 146 appendicular", "60 xương trục / 146 xương chi"]], "answer": 1, "exp_en": "The axial skeleton (80 bones: skull, spine, ribs, sternum) protects vital organs; the appendicular skeleton (126 bones) powers movement.", "exp_vn": "Bộ xương trục gồm 80 xương (sọ, cột sống, xương ức, xương sườn) bảo vệ cơ quan; bộ xương chi gồm 126 xương đảm nhiệm vận động."}, {"id": 6, "system": "skeletal", "q_en": "Which bone tissue inside the ends of long bones produces red blood cells, white blood cells, and platelets?", "q_vn": "Thành phần nào nằm trong mô xương xốp ở đầu xương dài đảm nhiệm chức năng tạo hồng cầu, bạch cầu và tiểu cầu?", "options": [["Yellow bone marrow", "Tủy vàng trong khoang tủy"], ["Red bone marrow", "Tủy đỏ xương"], ["Articular cartilage", "Sụn khớp"], ["Compact Haversian lamellae", "Lá xương đặc Havers"]], "answer": 1, "exp_en": "Red bone marrow nestled in spongy bone trabeculae performs hematopoiesis (blood cell production), while yellow marrow stores fat.", "exp_vn": "Tủy đỏ nằm trong các hốc xương xốp thực hiện tạo máu, còn tủy vàng trong khoang thân xương chủ yếu dự trữ chất béo."}, {"id": 7, "system": "skeletal", "q_en": "Which cells deposit collagen and calcium salts to build new bone during growth and fracture repair?", "q_vn": "Loại tế bào nào lắng đọng collagen và muối calcium để tạo mô xương mới khi lớn lên và liền xương gãy?", "options": [["Osteoblasts", "Tạo cốt bào (Osteoblast)"], ["Osteoclasts", "Hủy cốt bào (Osteoclast)"], ["Keratinocytes", "Tế bào sừng (Keratinocyte)"], ["Melanocytes", "Tế bào sắc tố (Melanocyte)"]], "answer": 0, "exp_en": "Osteoblasts build bone matrix (think B = Build), while osteoclasts resorb/break down old bone (C = Clear/Carve).", "exp_vn": "Tạo cốt bào (Osteoblast) tổng hợp khung collagen và lắng đọng calcium tạo xương mới; hủy cốt bào (Osteoclast) phân giải xương cũ."}, {"id": 8, "system": "skeletal", "q_en": "Which anatomical region at the ends of a teen's long bones allows longitudinal height growth before fusing?", "q_vn": "Cấu trúc nào ở hai đầu xương dài của thanh thiếu niên giúp xương dài ra (tăng chiều cao) trước khi cốt hóa?", "options": [["Cranial suture", "Đường khớp sọ"], ["Epiphyseal growth plate", "Đĩa sụn tăng trưởng"], ["Medullary fat cavity", "Khoang tủy vàng"], ["Meniscus", "Sụn chêm khớp gối"]], "answer": 1, "exp_en": "Cartilage cells in the epiphyseal plate divide and turn into bone, lengthening limbs during childhood and puberty until late teens.", "exp_vn": "Tế bào sụn ở đĩa sụn tăng trưởng phân chia rồi hóa xương giúp xương dài ra mạnh mẽ trong tuổi dậy thì cho đến cuối tuổi thiếu niên."}, {"id": 9, "system": "muscular", "q_en": "Which type of muscle tissue is striated, branched, involuntary, and pumps blood tirelessly all your life?", "q_vn": "Loại mô cơ nào có vân ngang, phân nhánh, hoạt động không theo ý muốn và bơm máu bền bỉ suốt đời?", "options": [["Skeletal muscle", "Cơ vân (cơ xương)"], ["Cardiac muscle", "Cơ tim"], ["Smooth muscle", "Cơ trơn"], ["Tendon tissue", "Mô gân"]], "answer": 1, "exp_en": "Cardiac muscle cells are striated and branched with intercalated discs so electrical signals spread instantly across the heart.", "exp_vn": "Tế bào cơ tim có vân ngang, phân nhánh và nối nhau qua đĩa xen giúp xung điện lan truyền đồng bộ, tim đập nhịp nhàng không mỏi."}, {"id": 10, "system": "muscular", "q_en": "When you bend your elbow to lift a school backpack, what happens to your biceps and triceps?", "q_vn": "Khi bạn gập khuỷu tay để nhấc chiếc cặp sách lên, cặp cơ nhị đầu và cơ tam đầu hoạt động như thế nào?", "options": [["Both biceps and triceps contract equally", "Cả cơ nhị đầu và cơ tam đầu cùng co mạnh"], ["Biceps contracts while triceps relaxes", "Cơ nhị đầu co ngắn lại còn cơ tam đầu giãn ra"], ["Triceps contracts while biceps pushes the bone", "Cơ tam đầu co còn cơ nhị đầu đẩy xương lên"], ["Neither muscle contracts; ligaments pull the arm", "Cả hai cơ đều nghỉ, dây chằng tự kéo tay lên"]], "answer": 1, "exp_en": "Muscles can only pull—never push! In flexion, the biceps contracts to pull the radius upward while its antagonist, the triceps, relaxes.", "exp_vn": "Cơ chỉ có thể co kéo chứ không bao giờ đẩy! Khi gập tay, cơ nhị đầu co kéo xương quay lên trong khi cơ đối kháng (tam đầu) giãn ra."}, {"id": 11, "system": "muscular", "q_en": "At the microscopic sarcomere level, what directly powers myosin heads to pull thin actin filaments inward?", "q_vn": "Ở cấp độ đơn vị co cơ (sarcomere), yếu tố nào trực tiếp cung cấp năng lượng để đầu myosin kéo tơ actin trượt vào giữa?", "options": [["Melanin & keratin", "Sắc tố melanin & protein keratin"], ["ATP & calcium ions (Ca²⁺)", "Phân tử năng lượng ATP & ion calcium (Ca²⁺)"], ["Sebum & sweat", "Chất bã nhờn & mồ hôi"], ["Vitamin D & carbon dioxide", "Vitamin D & khí carbon dioxide"]], "answer": 1, "exp_en": "Calcium ions expose binding sites on actin, and ATP energy powers myosin cross-bridge strokes that slide actin filaments inward.", "exp_vn": "Ion calcium (Ca²⁺) mở khóa vị trí gắn trên tơ actin, còn ATP cung cấp năng lượng cho đầu myosin kéo tơ actin trượt vào giữa làm ngắn sarcomere."}, {"id": 12, "system": "muscular", "q_en": "Why do your leg muscles burn and fatigue quickly during an all-out 400 m sprint?", "q_vn": "Vì sao cơ chân nhanh chóng bị căng mỏi và nóng rát khi bạn chạy nước rút hết sức 400 m?", "options": [["Muscle fibers turn into cartilage", "Sợi cơ biến đổi tạm thời thành mô sụn"], ["Low oxygen triggers anaerobic respiration and lactic acid buildup", "Thiếu oxygen kích hoạt hô hấp kị khí sinh lactic acid tích tụ gây mỏi cơ"], ["Tendons detach from the femur", "Gân tạm thời tách khỏi xương đùi"], ["The brain stops sending acetylcholine", "Não ngừng giải phóng acetylcholine"]], "answer": 1, "exp_en": "When oxygen delivery cannot keep pace with sprinting demand, muscles switch to anaerobic glycolysis, accumulating lactic acid and fatigue.", "exp_vn": "Khi lượng oxygen cung cấp không kịp cho chạy nước rút, tế bào cơ chuyển sang hô hấp kị khí, sinh ít ATP và tích tụ lactic acid gây mỏi cơ."}]};
+
+// ================= SAFE PERSISTENCE =================
+const STORE_KEY = "dtv_hb_vol1_state_v1";
+let appState = { visited: {}, bestScore: 0 };
+try {
+  const saved = localStorage.getItem(STORE_KEY);
+  if (saved) appState = Object.assign(appState, JSON.parse(saved));
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch (e) {}
+}
+
+// ================= LANGUAGE SWITCHER =================
+let currentLang = "both";
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentLang = btn.dataset.lang;
+    document.body.className = "lang-" + currentLang;
+    document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b === btn));
+    updateThermoSim();
+    updateArmSim();
+  });
+});
+
+// ================= TAB SWITCHER =================
+document.querySelectorAll(".nav-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    const target = tab.dataset.tab;
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t === tab));
+    document.querySelectorAll(".panel-section").forEach(s => s.classList.toggle("active", s.id === "tab-" + target));
+  });
+});
+
+// ================= MODULE 1: ATLAS EXPLORER =================
+const plates = ATLAS_DATA.interactive_plates;
+const totalHotspots = plates.reduce((acc, p) => acc + p.hotspots.length, 0);
+let currentPlateIdx = 0;
+let currentHsIdx = 0;
+
+function updateGlobalProgress() {
+  const count = Object.keys(appState.visited).length;
+  document.getElementById("global-progress").textContent = count + " / " + totalHotspots + " Explored";
+}
+
+function renderPlatePicker() {
+  const picker = document.getElementById("plate-picker");
+  picker.innerHTML = "";
+  const sysBadgeMap = { skin: "01 Skin", skeletal: "02 Skeletal", muscular: "03 Muscular" };
+  plates.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "plate-btn" + (idx === currentPlateIdx ? " active" : "");
+    btn.innerHTML = `<span>${sysBadgeMap[p.system] || ""} · <span class="en-only">${p.title_en.split("(")[0].trim()}</span><span class="vn-only">${p.title_vn.split("(")[0].trim()}</span></span><span class="sub">${p.hotspots.length} landmarks</span>`;
+    btn.addEventListener("click", () => {
+      currentPlateIdx = idx;
+      currentHsIdx = 0;
+      renderPlatePicker();
+      renderPlateStage();
+    });
+    picker.appendChild(btn);
+  });
+}
+
+function renderHooksForSystem(sys) {
+  const h = ATLAS_DATA.hooks;
+  const exBox = document.getElementById("hook-extreme-box");
+  const tnBox = document.getElementById("hook-teen-box");
+  const pair = sys === "skin"
+    ? [h.skin_extreme, h.skin_teen_acne]
+    : sys === "skeletal"
+      ? [h.bone_extreme, h.bone_teen_height]
+      : [h.muscle_extreme, h.muscle_teen_sport];
+
+  exBox.innerHTML = `<div class="hook-t en-only">${pair[0].en_title}</div><div class="hook-tvn vn-only vn-sub">${pair[0].vn_title}</div><div class="en-only">${pair[0].en_body}</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#475569;">${pair[0].vn_body}</div>`;
+  tnBox.innerHTML = `<div class="hook-t en-only">${pair[1].en_title}</div><div class="hook-tvn vn-only vn-sub">${pair[1].vn_title}</div><div class="en-only">${pair[1].en_body}</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#475569;">${pair[1].vn_body}</div>`;
+}
+
+function selectHotspot(idx) {
+  const p = plates[currentPlateIdx];
+  currentHsIdx = idx;
+  const hs = p.hotspots[idx];
+  const key = p.id + "_" + idx;
+  appState.visited[key] = true;
+  saveState();
+  updateGlobalProgress();
+
+  const sysNames = {
+    skin: "System 01 · Integumentary / Hệ Da",
+    skeletal: "System 02 · Skeletal / Hệ Xương",
+    muscular: "System 03 · Muscular / Hệ Cơ"
+  };
+  document.getElementById("detail-sys-badge").textContent = sysNames[p.system] || p.system;
+  document.getElementById("detail-en").textContent = (idx + 1) + ". " + hs.en;
+  document.getElementById("detail-vn").textContent = hs.vn;
+  document.getElementById("detail-desc-en").textContent = hs.desc_en;
+  document.getElementById("detail-desc-vn").textContent = hs.desc_vn;
+
+  document.querySelectorAll("#pins-layer .pin").forEach((el, i) => {
+    el.classList.toggle("selected", i === idx);
+    if (appState.visited[p.id + "_" + i]) el.classList.add("visited");
+  });
+  document.querySelectorAll("#hotspot-chips .hs-chip").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+    if (appState.visited[p.id + "_" + i]) el.classList.add("visited");
+  });
+}
+
+function renderPlateStage() {
+  const p = plates[currentPlateIdx];
+  document.getElementById("stage-title-en").textContent = p.title_en;
+  document.getElementById("stage-title-vn").textContent = p.title_vn;
+  const img = document.getElementById("stage-img");
+  img.src = p.img_uri;
+  img.alt = p.title_en;
+
+  const pinsLayer = document.getElementById("pins-layer");
+  const chipsWrap = document.getElementById("hotspot-chips");
+  pinsLayer.innerHTML = "";
+  chipsWrap.innerHTML = "";
+
+  p.hotspots.forEach((hs, idx) => {
+    const key = p.id + "_" + idx;
+    const pin = document.createElement("button");
+    pin.type = "button";
+    pin.className = "pin" + (appState.visited[key] ? " visited" : "");
+    pin.style.left = hs.x_pct + "%";
+    pin.style.top = hs.y_pct + "%";
+    pin.style.background = hs.color || "#b83b2a";
+    pin.setAttribute("aria-label", hs.en + " - " + hs.vn);
+    pin.innerHTML = `${idx + 1}<span class="pin-tag">${hs.en} · ${hs.vn}</span>`;
+    pin.addEventListener("click", () => selectHotspot(idx));
+    pinsLayer.appendChild(pin);
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "hs-chip" + (appState.visited[key] ? " visited" : "");
+    chip.innerHTML = `${idx + 1}. <span class="en-only">${hs.en}</span><span class="vn-only">${currentLang === "vn" ? hs.vn : ""}</span>`;
+    chip.innerHTML = `${idx + 1}. <span class="en-only">${hs.en}</span> <span class="vn-only" style="font-weight:500;opacity:0.85;">${hs.vn}</span>`;
+    chip.addEventListener("click", () => selectHotspot(idx));
+    chipsWrap.appendChild(chip);
+  });
+
+  renderHooksForSystem(p.system);
+  selectHotspot(0);
+}
+
+document.getElementById("study-mode-chk").addEventListener("change", (e) => {
+  document.getElementById("plate-canvas").classList.toggle("study-hidden", e.target.checked);
+});
+
+// ================= MODULE 2: SIMULATOR 1 (THERMOREGULATION) =================
+const thermoSlider = document.getElementById("thermo-slider");
+function updateThermoSim() {
+  const t = Number(thermoSlider.value);
+  document.getElementById("thermo-temp-lbl").textContent = t + " °C";
+  const ratio = (t - 5) / 35; // 0 = cold (5C), 1 = hot (40C)
+
+  // Vessel dilation: 2.2px (cold) -> 10.5px (hot)
+  const capW = (2.2 + ratio * 8.3).toFixed(1);
+  const mainW = (5.5 + ratio * 6.5).toFixed(1);
+  document.getElementById("th-cap-loop").setAttribute("stroke-width", capW);
+  document.getElementById("th-main-vessel").setAttribute("stroke-width", mainW);
+
+  // Sweat & heat waves opacity
+  const hotIntensity = Math.max(0, (t - 25) / 15);
+  document.getElementById("th-sweat-drops").setAttribute("opacity", hotIntensity.toFixed(2));
+  document.getElementById("th-heat-waves").setAttribute("opacity", hotIntensity.toFixed(2));
+
+  // Hair angle: upright when cold, flat when hot
+  const tipShift = Math.round(6 + ratio * 38); // 6 = erect, 44 = flat
+  const tipY = Math.round(36 + ratio * 22);
+  document.getElementById("th-hair-shaft-1").setAttribute("d", `M 72 146 L 80 72 L ${80 + tipShift} ${tipY}`);
+  document.getElementById("th-hair-shaft-2").setAttribute("d", `M 122 146 L 130 72 L ${130 + tipShift} ${tipY}`);
+
+  // Arrector pili contraction thickness & cold air trap
+  const coldIntensity = Math.max(0, (19 - t) / 14);
+  const piliW = (2.2 + coldIntensity * 4.5).toFixed(1);
+  document.getElementById("th-pili-1").setAttribute("stroke-width", piliW);
+  document.getElementById("th-pili-2").setAttribute("stroke-width", piliW);
+  document.getElementById("th-air-trap").setAttribute("fill-opacity", (coldIntensity * 0.75).toFixed(2));
+  document.getElementById("th-air-trap").setAttribute("stroke-opacity", (coldIntensity * 0.9).toFixed(2));
+
+  // Sky tint
+  const skyCol = t >= 30 ? "#fff7ed" : t <= 16 ? "#eff6ff" : "#f8fafc";
+  document.getElementById("th-sky").setAttribute("fill", skyCol);
+
+  // Meters
+  const bloodPct = Math.round(18 + ratio * 82);
+  const sweatPct = Math.round(hotIntensity * 100);
+  document.getElementById("th-blood-bar").style.width = bloodPct + "%";
+  document.getElementById("th-sweat-bar").style.width = sweatPct + "%";
+
+  const statusSvg = document.getElementById("th-status-svg");
+  const explain = document.getElementById("thermo-explain");
+  if (t >= 30) {
+    statusSvg.textContent = "HOT: VASODILATION + SWEATING (COOLING)";
+    statusSvg.setAttribute("fill", "#b83b2a");
+    explain.innerHTML = `<div class="en-only"><strong>Too Hot (${t} °C):</strong> Arterioles dilate wide to radiate surface heat while eccrine sweat glands release sweat that evaporates to cool your core back to 37 °C.</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#334155;"><strong>Trời nóng (${t} °C):</strong> Mao mạch dưới da giãn rộng tăng tỏa nhiệt, đồng thời tuyến mồ hôi hoạt động mạnh giúp bay hơi hạ thân nhiệt về 37 °C.</div>`;
+  } else if (t <= 16) {
+    statusSvg.textContent = "COLD: VASOCONSTRICTION + GOOSEBUMPS";
+    statusSvg.setAttribute("fill", "#0e7490");
+    explain.innerHTML = `<div class="en-only"><strong>Too Cold (${t} °C):</strong> Arterioles constrict to keep warm blood deep inside your core; arrector pili muscles stand hairs upright (goosebumps) and skeletal muscles may shiver!</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#334155;"><strong>Trời lạnh (${t} °C):</strong> Mao mạch co hẹp hạn chế mất nhiệt, cơ dựng lông co gây nổi da gà tạo lớp khí ấm, kết hợp run cơ sinh nhiệt giữ ấm lõi cơ thể.</div>`;
+  } else {
+    statusSvg.textContent = "COMFORT ZONE · HOMEOSTASIS (37 °C)";
+    statusSvg.setAttribute("fill", "#0f1d32");
+    explain.innerHTML = `<div class="en-only"><strong>Comfort Zone (${t} °C):</strong> Blood flow and sweat glands stay at steady baseline, smoothly maintaining 37 °C core temperature with minimal energy cost.</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#334155;"><strong>Vùng dễ chịu (${t} °C):</strong> Mạch máu và tuyến mồ hôi hoạt động ở mức cân bằng nhẹ nhàng, giữ thân nhiệt ổn định 37 °C.</div>`;
+  }
+}
+thermoSlider.addEventListener("input", updateThermoSim);
+
+// ================= MODULE 2: SIMULATOR 2 (ANTAGONISTIC ARM LEVER) =================
+const armSlider = document.getElementById("arm-slider");
+let armAnimId = null;
+let armDir = -1;
+
+function updateArmSim() {
+  const angle = Number(armSlider.value); // 35 (flexed) -> 170 (extended)
+  document.getElementById("arm-angle-lbl").textContent = angle + "°";
+
+  // Forearm rotation relative to horizontal (90 deg = horizontal 0 rot; 35 deg = -55 deg up; 170 deg = +80 deg down)
+  const rotDeg = angle - 90;
+  document.getElementById("arm-forearm-group").setAttribute("transform", `rotate(${rotDeg} 155 144)`);
+
+  // Contraction ratios
+  const flexRatio = (170 - angle) / 135; // 1.0 = max flexion (biceps max), 0.0 = max extension (triceps max)
+  const biPct = Math.round(15 + flexRatio * 85);
+  const triPct = Math.round(15 + (1 - flexRatio) * 85);
+
+  document.getElementById("bi-pct").textContent = biPct + "%";
+  document.getElementById("tri-pct").textContent = triPct + "%";
+  document.getElementById("bi-bar").style.width = biPct + "%";
+  document.getElementById("tri-bar").style.width = triPct + "%";
+
+  // Dynamic muscle belly bulge
+  const biBulge = 170 + flexRatio * 44; // 170..214
+  const triBulge = 140 - (1 - flexRatio) * 40; // 140..100
+  const biColor = flexRatio > 0.5 ? "#dc2626" : "#fca5a5";
+  const triColor = flexRatio <= 0.5 ? "#dc2626" : "#fca5a5";
+
+  document.getElementById("arm-biceps").setAttribute("d", `M 160 44 C ${biBulge.toFixed(1)} 72 ${biBulge.toFixed(1)} 112 180 140 C 168 112 168 72 160 44 Z`);
+  document.getElementById("arm-biceps").setAttribute("fill", biColor);
+  document.getElementById("arm-triceps").setAttribute("d", `M 149 44 C ${triBulge.toFixed(1)} 72 ${triBulge.toFixed(1)} 114 146 146 C 141 114 141 72 149 44 Z`);
+  document.getElementById("arm-triceps").setAttribute("fill", triColor);
+
+  const biState = document.getElementById("arm-bi-state");
+  const triState = document.getElementById("arm-tri-state");
+  const explain = document.getElementById("arm-explain");
+
+  if (angle < 85) {
+    biState.textContent = "CONTRACTING (PULLS UP)";
+    biState.setAttribute("fill", "#b83b2a");
+    triState.textContent = "RELAXED";
+    triState.setAttribute("fill", "#0e7490");
+    explain.innerHTML = `<div class="en-only"><strong>Elbow Flexion (${angle}°):</strong> Biceps sarcomeres shorten and bulge to pull the radius upward around the elbow fulcrum, while the opposing triceps relaxes.</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#334155;"><strong>Gập khuỷu tay (${angle}°):</strong> Cơ nhị đầu co ngắn, phồng to kéo xương quay lên quanh điểm tựa khuỷu tay, trong khi cơ tam đầu giãn ra.</div>`;
+  } else if (angle > 115) {
+    biState.textContent = "RELAXED";
+    biState.setAttribute("fill", "#0e7490");
+    triState.textContent = "CONTRACTING";
+    triState.setAttribute("fill", "#b83b2a");
+    explain.innerHTML = `<div class="en-only"><strong>Elbow Extension (${angle}°):</strong> Because the biceps cannot push, the triceps contracts on the back of the humerus to pull the ulna straight!</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#334155;"><strong>Duỗi khuỷu tay (${angle}°):</strong> Vì cơ nhị đầu không thể đẩy, cơ tam đầu ở mặt sau cánh tay co lại kéo mỏm khuỷu xương trụ duỗi thẳng tay!</div>`;
+  } else {
+    biState.textContent = "HOLDING (90°)";
+    biState.setAttribute("fill", "#b45309");
+    triState.textContent = "BALANCED";
+    triState.setAttribute("fill", "#0e7490");
+    explain.innerHTML = `<div class="en-only"><strong>Mid-Lever Hold (${angle}°):</strong> Biceps exerts steady isometric tension to balance the load against gravity like a third-class lever.</div><div class="vn-only" style="margin-top:4px;font-style:italic;color:#334155;"><strong>Giữ ngang (${angle}°):</strong> Cơ nhị đầu duy trì lực kéo cân bằng với trọng lực vật nặng theo nguyên lí đòn bẩy sinh học.</div>`;
+  }
+}
+armSlider.addEventListener("input", () => {
+  if (armAnimId) stopArmAnim();
+  updateArmSim();
+});
+
+function stopArmAnim() {
+  if (armAnimId) {
+    cancelAnimationFrame(armAnimId);
+    armAnimId = null;
+  }
+  document.getElementById("arm-auto-btn").textContent = "▶ Auto Curl / Tự động gập–duỗi";
+}
+
+document.getElementById("arm-auto-btn").addEventListener("click", () => {
+  if (armAnimId) {
+    stopArmAnim();
+    return;
+  }
+  document.getElementById("arm-auto-btn").textContent = "⏸ Pause / Tạm dừng";
+  function step() {
+    let v = Number(armSlider.value) + armDir * 1.4;
+    if (v <= 38) { v = 38; armDir = 1; }
+    if (v >= 166) { v = 166; armDir = -1; }
+    armSlider.value = Math.round(v);
+    updateArmSim();
+    armAnimId = requestAnimationFrame(step);
+  }
+  armAnimId = requestAnimationFrame(step);
+});
+
+// ================= MODULE 3: 12-QUESTION BILINGUAL QUIZ =================
+const quizList = ATLAS_DATA.quiz;
+let qIdx = 0, qScore = 0, qStreak = 0, qAnswered = false;
+
+function renderQuizQuestion() {
+  const body = document.getElementById("quiz-body");
+  const fb = document.getElementById("quiz-feedback");
+  const nextBtn = document.getElementById("q-next-btn");
+  fb.className = "q-feedback";
+  fb.innerHTML = "";
+  nextBtn.style.display = "none";
+  qAnswered = false;
+
+  document.getElementById("q-score").textContent = "Score: " + qScore;
+  document.getElementById("q-streak").textContent = "🔥 Streak: " + qStreak;
+
+  if (qIdx >= quizList.length) {
+    document.getElementById("q-counter").textContent = "Done!";
+    document.getElementById("q-progress-fill").style.width = "100%";
+    const pct = Math.round((qScore / quizList.length) * 100);
+    if (qScore > appState.bestScore) { appState.bestScore = qScore; saveState(); }
+    const rankEn = pct >= 90 ? "DTV Atlas Master Anatomist!" : pct >= 70 ? "Senior Biology Explorer!" : "Keep Exploring the Atlas!";
+    const rankVn = pct >= 90 ? "Nhà Giải Phẫu Xuất Sắc DTV!" : pct >= 70 ? "Nhà Thám Hiểm Sinh Học Tài Năng!" : "Hãy khám phá thêm các hình giải phẫu nhé!";
+    body.innerHTML = `
+      <div style="text-align:center; padding:22px 10px;">
+        <div style="font-size:3rem;">🏆</div>
+        <h2 style="font-family:Georgia,serif; color:var(--obsidian); margin:6px 0;">${qScore} / ${quizList.length} (${pct}%)</h2>
+        <div class="en-only" style="font-size:1.1rem; font-weight:800; color:var(--crimson);">${rankEn}</div>
+        <div class="vn-only" style="font-size:1rem; font-style:italic; font-weight:700; color:var(--teal); margin-top:4px;">${rankVn}</div>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:10px;">Best Score / Kỉ lục cá nhân: <strong>${appState.bestScore} / ${quizList.length}</strong></p>
+      </div>
+    `;
+    return;
+  }
+
+  const q = quizList[qIdx];
+  document.getElementById("q-counter").textContent = (qIdx + 1) + " / " + quizList.length;
+  document.getElementById("q-progress-fill").style.width = Math.round(((qIdx + 1) / quizList.length) * 100) + "%";
+
+  const letters = ["A", "B", "C", "D"];
+  body.innerHTML = `
+    <div class="q-question-en en-only">${qIdx + 1}. ${q.q_en}</div>
+    <div class="q-question-vn vn-only vn-sub">${qIdx + 1}. ${q.q_vn}</div>
+    <div class="q-options" id="q-options"></div>
+  `;
+  const optsWrap = document.getElementById("q-options");
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "q-opt";
+    btn.innerHTML = `<span class="opt-en en-only">${letters[i]}. ${opt[0]}</span><span class="opt-vn vn-only vn-sub">${letters[i]}. ${opt[1]}</span>`;
+    btn.addEventListener("click", () => handleQuizAnswer(i));
+    optsWrap.appendChild(btn);
+  });
+}
+
+function handleQuizAnswer(choice) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = quizList[qIdx];
+  const isRight = choice === q.answer;
+  if (isRight) { qScore++; qStreak++; } else { qStreak = 0; }
+  document.getElementById("q-score").textContent = "Score: " + qScore;
+  document.getElementById("q-streak").textContent = "🔥 Streak: " + qStreak;
+
+  const btns = document.querySelectorAll("#q-options .q-opt");
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add("correct");
+    else if (i === choice && !isRight) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("quiz-feedback");
+  fb.className = "q-feedback show " + (isRight ? "ok" : "no");
+  fb.innerHTML = `
+    <div style="font-weight:800; margin-bottom:4px;">${isRight ? "✅ Correct! · Chính xác!" : "❌ Not quite! · Chưa đúng rồi!"}</div>
+    <div class="en-only">${q.exp_en}</div>
+    <div class="vn-only" style="font-style:italic; color:#334155; margin-top:3px;">${q.exp_vn}</div>
+  `;
+  document.getElementById("q-next-btn").style.display = "inline-block";
+}
+
+document.getElementById("q-next-btn").addEventListener("click", () => {
+  qIdx++;
+  renderQuizQuestion();
+});
+document.getElementById("q-restart-btn").addEventListener("click", () => {
+  qIdx = 0; qScore = 0; qStreak = 0;
+  renderQuizQuestion();
+});
+
+// ================= MODULE 4: 45-TERM IUPAC GLOSSARY =================
+const glossCards = document.getElementById("gloss-cards");
+const glossSearch = document.getElementById("gloss-search");
+
+function renderGlossary(query) {
+  const q = (query || "").trim().toLowerCase();
+  const filtered = ATLAS_DATA.glossary.filter(item =>
+    !q || item.term.toLowerCase().includes(q) || item.vn.toLowerCase().includes(q)
+  );
+  document.getElementById("gloss-count").textContent = filtered.length + " / " + ATLAS_DATA.glossary.length;
+  glossCards.innerHTML = filtered.map(item => `
+    <div class="gloss-item">
+      <div class="gloss-term">${item.term}</div>
+      <div class="gloss-def">${item.vn}</div>
+    </div>
+  `).join("");
+}
+glossSearch.addEventListener("input", (e) => renderGlossary(e.target.value));
+
+// ================= INIT =================
+updateGlobalProgress();
+renderPlatePicker();
+renderPlateStage();
+updateThermoSim();
+updateArmSim();
+renderQuizQuestion();
+renderGlossary("");
+</script>
+</body>
+</html>

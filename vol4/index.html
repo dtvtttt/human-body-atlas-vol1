@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTV Human Body Visual Atlas — Volume 4: Continuity &amp; Life</title>
+<style>
+  :root {
+    --navy: #0F1D32;
+    --crimson: #B83B2A;
+    --teal: #0E7490;
+    --amber: #B45309;
+    --forest: #166534;
+    --bone: #F7F3EC;
+    --slate: #334155;
+    --muted: #64748B;
+    --line: #CBD5E1;
+    --bg: #F8FAFC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.45;
+  }
+  .en-only, .vn-only, .sep-both { display: inline; }
+  body.lang-en .vn-only, body.lang-en .sep-both { display: none !important; }
+  body.lang-vn .en-only, body.lang-vn .sep-both { display: none !important; }
+  .sep-both { color: #94A3B8; font-weight: 500; }
+
+  .topbar {
+    background: linear-gradient(135deg, #0b1526 0%, #142a46 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-bottom: 3px solid var(--amber);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 4px 16px rgba(15,29,50,0.18);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 38px; height: 38px; border-radius: 9px; background: #ffffff; padding: 2px; object-fit: contain; }
+  .brand-title { font-size: 15px; font-weight: 800; }
+  .brand-sub { font-size: 12px; color: #CBD5E1; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lang-pill { display: inline-flex; background: rgba(255,255,255,0.12); border-radius: 999px; padding: 3px; gap: 2px; }
+  .lang-btn { border: none; background: transparent; color: #E2E8F0; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+  .lang-btn.active { background: var(--amber); color: #ffffff; }
+  .progress-pill { background: rgba(14,116,144,0.4); border: 1px solid rgba(186,230,253,0.45); color: #E0F2FE; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 16px; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .nav-tab { border: 1px solid var(--line); background: #ffffff; color: var(--navy); font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .nav-tab.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+  .nav-tab .badge { background: rgba(180,83,9,0.12); color: var(--amber); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+  .nav-tab.active .badge { background: rgba(253,230,138,0.22); color: #FDE68A; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .sys-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sys-btn { border: 1px solid var(--line); background: #ffffff; color: var(--navy); font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+  .sys-btn.active { background: var(--crimson); color: #ffffff; border-color: var(--crimson); }
+
+  .plate-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .plate-pill { border: 1px solid var(--line); background: #ffffff; color: var(--slate); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+  .plate-pill.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+
+  .atlas-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 880px) { .atlas-grid { grid-template-columns: 1fr; } }
+
+  .stage-card { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(15,29,50,0.05); }
+  .stage-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .stage-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+  .toggle-lbl { font-size: 12px; font-weight: 700; color: var(--slate); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; background: var(--bone); padding: 5px 10px; border-radius: 8px; border: 1px solid #E2DCD3; }
+
+  .stage-wrap { position: relative; width: 100%; background: #ffffff; border-radius: 10px; overflow: hidden; border: 1px solid #E2E8F0; }
+  .stage-wrap img { display: block; width: 100%; height: auto; user-select: none; }
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    color: #ffffff;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(15,29,50,0.35);
+    transition: transform 0.15s ease;
+    z-index: 5;
+  }
+  .pin:hover, .pin.active { transform: translate(-50%, -50%) scale(1.22); z-index: 15; box-shadow: 0 0 0 4px rgba(14,116,144,0.3); }
+  .pin.visited::after {
+    content: "✓";
+    position: absolute; top: -5px; right: -5px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #16A34A; color: #fff; font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #fff;
+  }
+
+  .info-card { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(15,29,50,0.05); }
+  .detail-badge { display: inline-block; background: var(--navy); color: #FDE68A; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; }
+  .detail-en { font-size: 19px; font-weight: 800; color: var(--navy); }
+  .detail-vn { font-size: 14.5px; font-weight: 700; color: var(--crimson); margin-top: 2px; }
+  .cue-box { margin-top: 10px; background: var(--bone); border-left: 4px solid var(--teal); padding: 10px 12px; border-radius: 0 8px 8px 0; }
+  .cue-tag { font-size: 11px; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .cue-en { font-size: 13.5px; color: var(--navy); font-weight: 600; }
+  .cue-vn { font-size: 13px; color: var(--slate); font-style: italic; margin-top: 3px; }
+
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chip { border: 1px solid var(--line); background: #F8FAFC; color: var(--navy); font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
+  .chip.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+
+  /* SIMULATORS */
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+  .sim-card { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(15,29,50,0.05); }
+  .sim-hd { font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+  .sim-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+  .ctrl-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .ctrl-box { flex: 1; min-width: 140px; background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .ctrl-lbl { font-size: 12px; font-weight: 800; color: var(--slate); margin-bottom: 5px; display: block; }
+  select, input[type=range] { width: 100%; font-family: inherit; font-size: 13px; font-weight: 700; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--line); background: #fff; color: var(--navy); }
+  .punnett { width: 100%; border-collapse: collapse; margin: 10px 0; text-align: center; }
+  .punnett th, .punnett td { border: 1px solid var(--line); padding: 9px 6px; font-size: 13px; }
+  .punnett th { background: var(--navy); color: #fff; }
+  .punnett td { background: #F8FAFC; font-weight: 800; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; font-weight: 700; }
+  .bar-track { flex: 1; height: 14px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+  .thermo-stage { background: #F8FAFC; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; }
+  .temp-readout { font-size: 28px; font-weight: 900; color: var(--navy); text-align: center; }
+  .status-pill { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-top: 6px; }
+  .act-btns { display: flex; gap: 6px; margin-top: 6px; }
+  .act-btn { flex: 1; border: 1px solid var(--line); background: #fff; color: var(--navy); font-size: 12px; font-weight: 700; padding: 7px; border-radius: 8px; cursor: pointer; }
+  .act-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  /* QUIZ & GLOSSARY */
+  .quiz-wrap { max-width: 820px; margin: 0 auto; background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .q-opt-btn { width: 100%; text-align: left; border: 1.5px solid var(--line); background: #F8FAFC; padding: 11px 14px; border-radius: 10px; margin-top: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+  .q-opt-btn.correct { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .q-opt-btn.wrong { background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+  .gloss-search { width: 100%; max-width: 440px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
+  .gloss-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .gloss-item { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="images/dtv_logo.png" alt="DTV Logo">
+      <div>
+        <div class="brand-title">
+          <span class="en-only">THE HUMAN BODY · VOL 4: CONTINUITY &amp; LIFE</span>
+          <span class="sep-both"> · </span>
+          <span class="vn-only">TẬP 4: TIẾP NỐI &amp; SỰ SỐNG</span>
+        </div>
+        <div class="brand-sub">DTV Education Interactive Bilingual Visual Atlas · dtvedu.id.vn</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="lang-pill" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="both">EN–VN</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="vn">Tiếng Việt</button>
+      </div>
+      <div class="progress-pill" id="progressPill">0 / 76 Explored</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="atlas">
+      <span class="en-only">Atlas Explorer</span><span class="sep-both"> · </span><span class="vn-only">Khám Phá Atlas</span>
+      <span class="badge">10 Plates · 76 Pins</span>
+    </button>
+    <button class="nav-tab" data-tab="sim">
+      <span class="en-only">Live Biology Lab</span><span class="sep-both"> · </span><span class="vn-only">Phòng Thí Nghiệm Mô Phỏng</span>
+      <span class="badge">2 Sims</span>
+    </button>
+    <button class="nav-tab" data-tab="quiz">
+      <span class="en-only">Bilingual Challenge</span><span class="sep-both"> · </span><span class="vn-only">Thử Tài 12 Câu</span>
+      <span class="badge">12 Qs</span>
+    </button>
+    <button class="nav-tab" data-tab="glossary">
+      <span class="en-only">IUPAC Glossary</span><span class="sep-both"> · </span><span class="vn-only">Từ Điển Thuật Ngữ</span>
+      <span class="badge">48 Terms</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: ATLAS EXPLORER -->
+  <section id="panel-atlas" class="panel active">
+    <div class="sys-bar" id="sysBar"></div>
+    <div class="plate-pills" id="platePills"></div>
+    <div class="atlas-grid">
+      <div class="stage-card">
+        <div class="stage-top">
+          <div class="stage-title" id="stageTitle"></div>
+          <label class="toggle-lbl">
+            <input type="checkbox" id="selfTestToggle">
+            <span class="en-only">Self-Test Mode</span><span class="sep-both"> · </span><span class="vn-only">Chế độ tự kiểm tra</span>
+          </label>
+        </div>
+        <div class="stage-wrap" id="stageWrap">
+          <img id="stageImg" src="" alt="Anatomical Plate">
+          <div id="pinsLayer"></div>
+        </div>
+      </div>
+      <div class="info-card" id="infoCard">
+        <div class="detail-badge" id="detailBadge">PIN 1 · 1-PIN-1-STRUCTURE</div>
+        <div class="detail-en" id="detailEn"></div>
+        <div class="detail-vn" id="detailVn"></div>
+        <div class="cue-box">
+          <div class="cue-tag">
+            <span class="en-only">Spatial Location &amp; Function</span><span class="sep-both"> · </span><span class="vn-only">Định vị &amp; Chức năng</span>
+          </div>
+          <div class="cue-en" id="cueEn"></div>
+          <div class="cue-vn" id="cueVn"></div>
+        </div>
+        <div class="chip-list" id="chipList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVE SIMULATORS -->
+  <section id="panel-sim" class="panel">
+    <div class="sim-grid">
+      <!-- SIM 1: ABO BLOOD TYPE & XX/XY GENETICS LAB -->
+      <div class="sim-card">
+        <div class="sim-hd">
+          <span class="en-only">1. Human Genetics Lab: ABO Blood &amp; XX/XY</span><span class="sep-both"> · </span><span class="vn-only">Thí nghiệm Di truyền ABO &amp; Giới tính</span>
+        </div>
+        <div class="sim-sub">
+          <span class="en-only">Choose parental ABO genotypes to compute the live Punnett Square &amp; child blood type probabilities.</span>
+          <span class="sep-both"> · </span>
+          <span class="vn-only">Chọn kiểu gene nhóm máu của Bố &amp; Mẹ để tính xác suất nhóm máu ở đời con.</span>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-box">
+            <label class="ctrl-lbl" for="fatherGeno">Father Genotype · Kiểu gene Bố</label>
+            <select id="fatherGeno">
+              <option value="AA">IᴬIᴬ (Type A)</option>
+              <option value="AO" selected>IᴬIᴼ (Type A)</option>
+              <option value="BB">IᴮIᴮ (Type B)</option>
+              <option value="BO">IᴮIᴼ (Type B)</option>
+              <option value="AB">IᴬIᴮ (Type AB)</option>
+              <option value="OO">IᴼIᴼ (Type O)</option>
+            </select>
+          </div>
+          <div class="ctrl-box">
+            <label class="ctrl-lbl" for="motherGeno">Mother Genotype · Kiểu gene Mẹ</label>
+            <select id="motherGeno">
+              <option value="AA">IᴬIᴬ (Type A)</option>
+              <option value="AO">IᴬIᴼ (Type A)</option>
+              <option value="BB">IᴮIᴮ (Type B)</option>
+              <option value="BO" selected>IᴮIᴼ (Type B)</option>
+              <option value="AB">IᴬIᴮ (Type AB)</option>
+              <option value="OO">IᴼIᴼ (Type O)</option>
+            </select>
+          </div>
+        </div>
+        <table class="punnett" id="punnettTable"></table>
+        <div id="aboBars"></div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:var(--navy);">XX / XY Fertilization Trial · Thử thụ tinh ngẫu nhiên</div>
+            <div style="font-size:12px; color:var(--muted);" id="sexStats">Click to simulate 1 fertilization event (50% XX : 50% XY)</div>
+          </div>
+          <button id="sexTrialBtn" class="sys-btn active" style="background:var(--teal); border-color:var(--teal);">Simulate Fertilization</button>
+        </div>
+      </div>
+
+      <!-- SIM 2: 37°C THERMOREGULATION SIMULATOR -->
+      <div class="sim-card">
+        <div class="sim-hd">
+          <span class="en-only">2. 37°C Body Thermoregulation Simulator</span><span class="sep-both"> · </span><span class="vn-only">Mô phỏng Điều hòa Thân nhiệt 37°C</span>
+        </div>
+        <div class="sim-sub">
+          <span class="en-only">Adjust ambient air temperature &amp; exercise intensity to watch the hypothalamus protect 37.0°C.</span>
+          <span class="sep-both"> · </span>
+          <span class="vn-only">Điều chỉnh nhiệt độ môi trường và mức vận động để quan sát vùng dưới đồi điều hòa thân nhiệt.</span>
+        </div>
+        <div class="ctrl-box" style="margin-bottom:10px;">
+          <label class="ctrl-lbl" for="ambSlider">Ambient Temperature · Nhiệt độ môi trường: <span id="ambVal" style="color:var(--crimson);">25°C</span></label>
+          <input type="range" id="ambSlider" min="0" max="45" value="25">
+        </div>
+        <div class="ctrl-box">
+          <span class="ctrl-lbl">Activity Level · Mức độ vận động</span>
+          <div class="act-btns">
+            <button class="act-btn active" data-act="rest">Rest · Nghỉ</button>
+            <button class="act-btn" data-act="jog">Jogging · Chạy bộ</button>
+            <button class="act-btn" data-act="sprint">Sprint · Chạy nhanh</button>
+          </div>
+        </div>
+        <div class="thermo-stage">
+          <div style="text-align:center;">
+            <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase;">Core Body Temperature · Thân nhiệt lõi</div>
+            <div class="temp-readout" id="coreTemp">37.0°C</div>
+            <div class="status-pill" id="thermoStatus">BALANCED · CÂN BẰNG 37°C</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; text-align:center;">
+            <div style="background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px;">
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">Skin Vessels · Mạch da</div>
+              <div id="vesselState" style="font-size:13px; font-weight:800; color:var(--navy); margin-top:3px;">Normal</div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px;">
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">Sweating · Mồ hôi</div>
+              <div id="sweatState" style="font-size:13px; font-weight:800; color:var(--teal); margin-top:3px;">Minimal</div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px;">
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">Muscles · Cơ vân</div>
+              <div id="shiverState" style="font-size:13px; font-weight:800; color:var(--amber); margin-top:3px;">Relaxed</div>
+            </div>
+          </div>
+          <div id="thermoExplain" style="font-size:12.5px; color:var(--slate); margin-top:10px; line-height:1.4; background:#fff; padding:9px 11px; border-radius:8px; border-left:3px solid var(--teal);"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BILINGUAL QUIZ -->
+  <section id="panel-quiz" class="panel">
+    <div class="quiz-wrap" id="quizContainer"></div>
+  </section>
+
+  <!-- TAB 4: IUPAC GLOSSARY -->
+  <section id="panel-glossary" class="panel">
+    <input type="search" id="glossSearch" class="gloss-search" placeholder="Search 48 IUPAC terms (EN / VN)...">
+    <div class="gloss-cards" id="glossCards"></div>
+  </section>
+</main>
+
+<script>
+const ATLAS_DATA = {"systems": [{"id": "reproductive", "num": "11", "en": "Reproductive System & Development", "vn": "Hệ Sinh Sản & Phát Triển Cơ Thể", "color": "#B83B2A", "summary_en": "Male & female reproductive organs, gametes, 28-day menstrual cycle, fertilization, placenta, and 40-week fetal development.", "summary_vn": "Cơ quan sinh sản nam & nữ, giao tử, chu kỳ kinh nguyệt 28 ngày, thụ tinh, nhau thai và 40 tuần phát triển thai nhi."}, {"id": "genetics", "num": "12", "en": "Cells, DNA & Human Genetics", "vn": "Tế Bào, DNA & Di Truyền Học Người", "color": "#0E7490", "summary_en": "Eukaryotic cell organelles, 2 meters of DNA packed into 46 chromosomes, XX/XY sex determination, and ABO blood inheritance.", "summary_vn": "Các bào quan tế bào người, 2 mét DNA đóng gói thành 46 NST, xác định giới tính XX/XY và di truyền nhóm máu ABO."}, {"id": "homeostasis", "num": "13", "en": "Homeostasis & The Integrated Body", "vn": "Cân Bằng Nội Môi & Cơ Thể Thống Nhất", "color": "#B45309", "summary_en": "37°C negative-feedback thermoregulation, all 11 organ systems working in harmony, and the 5 stages of the human life cycle.", "summary_vn": "Điều hòa thân nhiệt 37°C theo cơ chế ngược âm, sự phối hợp 11 hệ cơ quan và 5 giai đoạn vòng đời con người."}], "plates": [{"id": "male_reproductive", "system": "reproductive", "title_en": "Male Reproductive System (Sagittal)", "title_vn": "Cấu tạo Hệ Sinh Sản Nam (Cắt dọc)", "src": "images/plate_01_male_reproductive.jpg", "hotspots": [{"x": 46, "y": 28, "en": "Vas deferens", "vn": "Ống dẫn tinh", "color": "#0e7490", "cue_en": "Long duct arching up over the urinary bladder", "cue_vn": "Ống dài vòng lên phía trên bàng quang"}, {"x": 27, "y": 65, "en": "Urethra", "vn": "Niệu đạo", "color": "#0f1d32", "cue_en": "Shared canal inside penis for urine or semen", "cue_vn": "Ống dẫn chung chạy dọc bên trong dương vật"}, {"x": 36, "y": 79, "en": "Testis", "vn": "Tinh hoàn", "color": "#b83b2a", "cue_en": "Oval gland inside scrotum making sperm & testosterone", "cue_vn": "Nằm trong bìu; sản sinh tinh trùng & testosterone"}, {"x": 37, "y": 89, "en": "Scrotum", "vn": "Bìu (giữ mát)", "color": "#b45309", "cue_en": "External pouch keeping testes ~2°C cooler than 37°C", "cue_vn": "Túi da ngoài giữ tinh hoàn mát hơn ~2°C so với 37°C"}, {"x": 49, "y": 39, "en": "Urinary bladder", "vn": "Bàng quang", "color": "#0f1d32", "cue_en": "Muscular sac above prostate storing urine", "cue_vn": "Túi chứa nước tiểu nằm ngay trên tuyến tiền liệt"}, {"x": 59, "y": 44, "en": "Seminal vesicle", "vn": "Túi tinh", "color": "#b45309", "cue_en": "Paired gland behind bladder adding nutrient fluid", "cue_vn": "Nằm sau bàng quang; tiết dịch giàu dinh dưỡng"}, {"x": 53, "y": 52, "en": "Prostate gland", "vn": "Tuyến tiền liệt", "color": "#0e7490", "cue_en": "Walnut-sized gland directly below bladder", "cue_vn": "Cỡ hạt óc chó, nằm ngay sát dưới bàng quang"}, {"x": 39, "y": 73, "en": "Epididymis", "vn": "Mào tinh hoàn", "color": "#b83b2a", "cue_en": "Coiled cap perched along upper-back of testis", "cue_vn": "Ống cuộn ôm sát phía sau trên của tinh hoàn"}]}, {"id": "female_reproductive", "system": "reproductive", "title_en": "Female Reproductive System (Frontal)", "title_vn": "Cấu tạo Hệ Sinh Sản Nữ (Mặt trước)", "src": "images/plate_02_female_reproductive.jpg", "hotspots": [{"x": 21, "y": 15, "en": "Right Fallopian tube", "vn": "Ống dẫn trứng phải", "color": "#0e7490", "cue_en": "Upper arched tube on viewer's left; fertilization site", "cue_vn": "Ống cong bên trái hình (phía phải cơ thể); nơi thụ tinh"}, {"x": 21, "y": 36, "en": "Right ovary", "vn": "Buồng trứng phải", "color": "#b83b2a", "cue_en": "Almond-shaped gland on viewer's left releasing ova", "cue_vn": "Tuyến hình hạnh nhân bên trái hình; sản sinh trứng"}, {"x": 45, "y": 38, "en": "Endometrium (inner)", "vn": "Niêm mạc tử cung", "color": "#b83b2a", "cue_en": "Blood-rich inner uterine lining where embryo implants", "cue_vn": "Lớp lót trong cùng giàu mạch máu nơi phôi làm tổ"}, {"x": 50, "y": 61, "en": "Cervix", "vn": "Cổ tử cung", "color": "#0f1d32", "cue_en": "Narrow muscular neck at bottom of uterus", "cue_vn": "Đoạn cổ cơ hẹp ở đáy dưới của tử cung"}, {"x": 79, "y": 15, "en": "Left Fallopian tube", "vn": "Ống dẫn trứng trái", "color": "#0e7490", "cue_en": "Upper arched tube on viewer's right leading to uterus", "cue_vn": "Ống cong bên phải hình (phía trái cơ thể)"}, {"x": 79, "y": 36, "en": "Left ovary", "vn": "Buồng trứng trái", "color": "#b83b2a", "cue_en": "Almond-shaped gland on viewer's right making estrogen", "cue_vn": "Tuyến bên phải hình; tiết estrogen & progesterone"}, {"x": 58, "y": 39, "en": "Myometrium (outer)", "vn": "Lớp cơ tử cung", "color": "#b45309", "cue_en": "Thick smooth-muscle outer wall expanding in pregnancy", "cue_vn": "Lớp cơ trơn dày phía ngoài giúp co bóp khi sinh"}, {"x": 50, "y": 81, "en": "Vaginal canal", "vn": "Âm đạo", "color": "#0f1d32", "cue_en": "Elastic lower muscular canal below cervix", "cue_vn": "Ống cơ đàn hồi nằm phía dưới cổ tử cung"}]}, {"id": "gametes_fertilization", "system": "reproductive", "title_en": "Sperm, Ovum & Fertilization", "title_vn": "Tinh trùng, Trứng & Thụ tinh", "src": "images/plate_03_gametes_fertilization.jpg", "hotspots": [{"x": 44, "y": 55, "en": "Acrosome cap", "vn": "Thể đỉnh (enzyme)", "color": "#b45309", "cue_en": "Tip of sperm head containing enzymes to enter egg", "cue_vn": "Mũ chứa enzyme ở đầu mũi tinh trùng để phá màng trứng"}, {"x": 39, "y": 58, "en": "Sperm head (23 chr)", "vn": "Đầu tinh trùng (n=23)", "color": "#0e7490", "cue_en": "Oval head tightly packing father's 23 chromosomes", "cue_vn": "Đầu bầu dục chứa nhân mang 23 NST của bố"}, {"x": 33, "y": 61, "en": "Mitochondria midpiece", "vn": "Phần cổ (nhiều ti thể)", "color": "#b83b2a", "cue_en": "Spiral energy engine generating ATP for swimming", "cue_vn": "Đoạn giữa xoắn ốc giàu ti thể tạo ATP giúp bơi"}, {"x": 18, "y": 69, "en": "Flagellum tail", "vn": "Đuôi tiên mao", "color": "#0f1d32", "cue_en": "Whip-like tail propelling sperm up Fallopian tube", "cue_vn": "Đuôi dài uốn lượn đẩy tinh trùng tiến về phía trứng"}, {"x": 65, "y": 19, "en": "Corona radiata", "vn": "Vòng tia bảo vệ", "color": "#b45309", "cue_en": "Outer cloud of protective follicular cells", "cue_vn": "Lớp tế bào nang bao bọc ngoài cùng của trứng"}, {"x": 54, "y": 33, "en": "Zona pellucida", "vn": "Màng trong suốt", "color": "#0e7490", "cue_en": "Gel shell that locks out extra sperm after 1 enters", "cue_vn": "Lớp màng cứng lại ngay khi 1 tinh trùng thụ tinh"}, {"x": 73, "y": 41, "en": "Ovum cytoplasm", "vn": "Tế bào chất trứng", "color": "#b83b2a", "cue_en": "Nutrient-rich interior feeding early embryo divisions", "cue_vn": "Khoang giàu chất dinh dưỡng nuôi phôi những ngày đầu"}, {"x": 66, "y": 48, "en": "Ovum nucleus (23 chr)", "vn": "Nhân trứng (n=23)", "color": "#0f1d32", "cue_en": "Central sphere carrying mother's 23 chromosomes", "cue_vn": "Nhân cầu ở trung tâm mang 23 NST của mẹ"}]}, {"id": "fetus_placenta", "system": "reproductive", "title_en": "Fetus, Placenta & Amniotic Sac", "title_vn": "Thai nhi, Nhau thai & Túi ối", "src": "images/plate_04_fetus_placenta.jpg", "hotspots": [{"x": 39, "y": 24, "en": "Placenta", "vn": "Nhau thai", "color": "#b83b2a", "cue_en": "Disc organ on upper wall exchanging O₂ & nutrients", "cue_vn": "Cơ quan hình đĩa bám thành trên tử cung, trao đổi chất"}, {"x": 41, "y": 48, "en": "Umbilical cord", "vn": "Dây rốn", "color": "#0e7490", "cue_en": "Coiled vessel lifeline linking placenta to fetus", "cue_vn": "Dây mạch máu xoắn nối nhau thai với bụng thai nhi"}, {"x": 34, "y": 52, "en": "Amniotic sac", "vn": "Túi ối", "color": "#b45309", "cue_en": "Thin protective membrane enclosing fluid & baby", "cue_vn": "Lớp màng mỏng bao kín khoang ối bảo vệ thai"}, {"x": 39, "y": 58, "en": "Amniotic fluid", "vn": "Nước ối", "color": "#0e7490", "cue_en": "Warm liquid cushioning fetus against shocks", "cue_vn": "Chất lỏng ấm giảm chấn động và giữ ổn định nhiệt"}, {"x": 71, "y": 38, "en": "Uterine wall", "vn": "Thành cơ tử cung", "color": "#b83b2a", "cue_en": "Thick muscular outer layer stretching as baby grows", "cue_vn": "Thành cơ trơn dày giãn nở suốt 9 tháng thai kỳ"}, {"x": 50, "y": 64, "en": "Fetus (head-down)", "vn": "Thai nhi (ngôi thuận)", "color": "#0f1d32", "cue_en": "Curled head-down posture ready for birth (~Wk 36+)", "cue_vn": "Tư thế cuộn tròn quay đầu xuống chuẩn bị chào đời"}, {"x": 50, "y": 85, "en": "Cervix (closed)", "vn": "Cổ tử cung", "color": "#b45309", "cue_en": "Sealed lower ring that widens to 10 cm during labor", "cue_vn": "Vòng cơ đóng kín suốt thai kỳ, giãn mở khi sinh"}]}, {"id": "human_cell", "system": "genetics", "title_en": "Human Eukaryotic Cell (3D Cutaway)", "title_vn": "Cấu tạo Tế Bào Nhân Thực Người (3D)", "src": "images/plate_05_human_cell.jpg", "hotspots": [{"x": 24, "y": 48, "en": "Plasma membrane", "vn": "Màng sinh chất", "color": "#0e7490", "cue_en": "Outer boundary controlling entry & exit of molecules", "cue_vn": "Lớp màng ngoài cùng kiểm soát trao đổi chất"}, {"x": 32, "y": 39, "en": "Cytoplasm", "vn": "Tế bào chất", "color": "#0f1d32", "cue_en": "Gel-like fluid filling cell around all organelles", "cue_vn": "Chất keo bên trong chứa toàn bộ các bào quan"}, {"x": 44, "y": 48, "en": "Nuclear membrane", "vn": "Màng nhân (có lỗ)", "color": "#b45309", "cue_en": "Porous envelope protecting cell's DNA inside", "cue_vn": "Màng kép có lỗ bao bọc và bảo vệ DNA trong nhân"}, {"x": 45, "y": 62, "en": "Ribosomes", "vn": "Ribosome (tạo protein)", "color": "#b83b2a", "cue_en": "Tiny dots assembling amino acids into proteins", "cue_vn": "Các hạt nhỏ li ti tổng hợp chuỗi protein"}, {"x": 58, "y": 22, "en": "Mitochondrion", "vn": "Ti thể (tạo ATP)", "color": "#b83b2a", "cue_en": "Orange bean-shaped organelle powering cell with ATP", "cue_vn": "Bào quan hình hạt đậu màu cam tổng hợp năng lượng ATP"}, {"x": 49, "y": 29, "en": "Rough ER", "vn": "Lưới nội chất hạt", "color": "#0e7490", "cue_en": "Folded sheets wrapped around nucleus studded with dots", "cue_vn": "Hệ màng gấp nếp sát nhân gắn đầy hạt ribosome"}, {"x": 52, "y": 47, "en": "Nucleus & Nucleolus", "vn": "Nhân & Nhân con", "color": "#0f1d32", "cue_en": "Purple central control sphere housing 46 chromosomes", "cue_vn": "Khối cầu tím ở trung tâm chứa 46 nhiễm sắc thể"}, {"x": 63, "y": 66, "en": "Golgi apparatus", "vn": "Bộ máy Golgi", "color": "#b45309", "cue_en": "Stacked teal sacs packaging proteins for export", "cue_vn": "Chồng túi dẹt màu xanh đóng gói và phân phối protein"}]}, {"id": "dna_chromosome", "system": "genetics", "title_en": "DNA Double Helix to Chromosome", "title_vn": "Đóng gói từ DNA đến Nhiễm sắc thể", "src": "images/plate_06_dna_chromosome.jpg", "hotspots": [{"x": 10, "y": 48, "en": "DNA double helix", "vn": "Xoắn kép DNA", "color": "#0e7490", "cue_en": "Far-left twisted ladder encoding all human genes", "cue_vn": "Chuỗi xoắn kép bên trái cùng mã hóa toàn bộ gene"}, {"x": 15, "y": 50, "en": "Base pairs (A-T, C-G)", "vn": "Cặp base bổ sung", "color": "#b83b2a", "cue_en": "Color-coded rungs joining the two DNA strands", "cue_vn": "Các bậc thang màu nối hai mạch theo nguyên tắc A–T, C–G"}, {"x": 40, "y": 56, "en": "Histone proteins", "vn": "Lõi protein Histone", "color": "#b45309", "cue_en": "Golden spherical spools around which DNA winds", "cue_vn": "Các khối cầu vàng làm lõi cho sợi DNA quấn quanh"}, {"x": 39, "y": 43, "en": "Nucleosome", "vn": "Nucleosome", "color": "#0f1d32", "cue_en": "Bead-like unit of DNA wrapped around 8 histones", "cue_vn": "Đơn vị hình hạt gồm DNA quấn quanh 8 phân tử histone"}, {"x": 52, "y": 50, "en": "Chromatin fiber", "vn": "Sợi nhiễm sắc", "color": "#0e7490", "cue_en": "Mid-right tightly coiled rope of packed nucleosomes", "cue_vn": "Sợi cuộn chặt ở giữa hình tạo từ chuỗi nucleosome"}, {"x": 81, "y": 26, "en": "Telomere tip", "vn": "Đầu mút Telomere", "color": "#b45309", "cue_en": "Protective end-cap at top tip of chromosome arm", "cue_vn": "Mũ bảo vệ nằm ở đầu mút cùng của nhánh NST"}, {"x": 82, "y": 37, "en": "Sister chromatid", "vn": "Chromatid chị em", "color": "#b83b2a", "cue_en": "One identical vertical arm of the X-shaped chromosome", "cue_vn": "Một nhánh dọc giống hệt nhau của NST chữ X"}, {"x": 86, "y": 49, "en": "Centromere", "vn": "Tâm động", "color": "#0f1d32", "cue_en": "Pinched center waist joining both sister chromatids", "cue_vn": "Eo thắt ở chính giữa gắn kết hai chromatid chị em"}]}, {"id": "karyotype_46", "system": "genetics", "title_en": "Human 23-Pair Karyotype (46 NST)", "title_vn": "Bộ 23 Cặp Nhiễm Sắc Thể Người", "src": "images/plate_07_karyotype_chromosomes.jpg", "hotspots": [{"x": 12, "y": 18, "en": "Pair 1 (Largest)", "vn": "Cặp NST số 1 (lớn nhất)", "color": "#0f1d32", "cue_en": "Top-left longest autosome pair (~2,000+ genes)", "cue_vn": "Cặp NST thường dài nhất nằm ở góc trên bên trái"}, {"x": 27, "y": 23, "en": "G-banding stripes", "vn": "Vân băng đặc trưng", "color": "#0e7490", "cue_en": "Light & dark horizontal bands matching each pair", "cue_vn": "Các vạch sáng tối ngang giúp nhận diện từng cặp NST"}, {"x": 42, "y": 44, "en": "Autosomes (Pairs 1–22)", "vn": "22 cặp NST thường", "color": "#b45309", "cue_en": "Ordered rows of body-trait pairs identical in M & F", "cue_vn": "22 cặp NST quy định tính trạng thường ở cả nam và nữ"}, {"x": 42, "y": 86, "en": "Small pairs (21–22)", "vn": "Các cặp nhỏ (21–22)", "color": "#0f1d32", "cue_en": "Shortest autosome pairs along lower middle row", "cue_vn": "Các cặp NST thường ngắn nhất ở hàng dưới giữa"}, {"x": 73, "y": 85, "en": "X chromosome (Large)", "vn": "NST giới tính X (lớn)", "color": "#b83b2a", "cue_en": "Tall X chromosome inside bottom-right gold box", "cue_vn": "NST X kích thước lớn trong khung vàng góc dưới phải"}, {"x": 88, "y": 86, "en": "Y chromosome (Small)", "vn": "NST giới tính Y (nhỏ)", "color": "#0e7490", "cue_en": "Tiny Y chromosome on far bottom-right (carries SRY)", "cue_vn": "NST Y rất nhỏ ở ngoài cùng dưới phải (mang gene SRY)"}]}, {"id": "thermoregulation", "system": "homeostasis", "title_en": "Skin Thermoregulation (Hot vs. Cold)", "title_vn": "Điều Hòa Thân Nhiệt Qua Da (Nóng / Lạnh)", "src": "images/plate_08_thermoregulation.jpg", "hotspots": [{"x": 28, "y": 30, "en": "Sweat evaporation", "vn": "Mồ hôi bay hơi (Nóng)", "color": "#b83b2a", "cue_en": "Left (Hot) side: droplets evaporate to cool skin", "cue_vn": "Nửa trái (Nóng): giọt mồ hôi bay hơi lấy nhiệt làm mát"}, {"x": 16, "y": 48, "en": "Dilated capillaries", "vn": "Mạch máu giãn rộng", "color": "#b83b2a", "cue_en": "Left side: wide red vessels bring heat to surface", "cue_vn": "Nửa trái: mao mạch đỏ giãn to đưa nhiệt ra bề mặt da"}, {"x": 19, "y": 65, "en": "Active sweat gland", "vn": "Tuyến mồ hôi hoạt động", "color": "#0e7490", "cue_en": "Coiled gland deep in left dermis pumping sweat", "cue_vn": "Tuyến cuộn ở hạ bì trái tích cực tiết mồ hôi"}, {"x": 36, "y": 28, "en": "Relaxed flat hair", "vn": "Lông nằm xẹp", "color": "#0f1d32", "cue_en": "Left side: hair lies flat so warm air escapes easily", "cue_vn": "Nửa trái: lông nằm sát da để dễ thoát khí nóng"}, {"x": 70, "y": 22, "en": "Upright hair (Cold)", "vn": "Lông dựng đứng (Lạnh)", "color": "#0e7490", "cue_en": "Right (Cold) side: traps thin insulating air layer", "cue_vn": "Nửa phải (Lạnh): lông dựng đứng giữ lớp khí ấm"}, {"x": 56, "y": 50, "en": "Constricted capillaries", "vn": "Mạch máu co hẹp", "color": "#0e7490", "cue_en": "Right side: narrow vessels reduce heat loss at skin", "cue_vn": "Nửa phải: mao mạch co nhỏ hạn chế thất thoát nhiệt"}, {"x": 73, "y": 54, "en": "Arrector pili muscle", "vn": "Cơ dựng lông co lại", "color": "#b45309", "cue_en": "Small muscle on right pulling hair upright (goosebump)", "cue_vn": "Cơ nhỏ bên phải co kéo chân lông dựng lên (nổi da gà)"}, {"x": 70, "y": 81, "en": "Adipose fat layer", "vn": "Lớp mỡ dưới da", "color": "#b45309", "cue_en": "Golden subcutaneous fat insulating internal warmth", "cue_vn": "Lớp mỡ vàng dưới cùng cách nhiệt giữ ấm cơ thể"}]}, {"id": "integrated_body", "system": "homeostasis", "title_en": "11-System Integrated Human Body", "title_vn": "Cơ Thể Thống Nhất 11 Hệ Cơ Quan", "src": "images/plate_09_integrated_body.jpg", "hotspots": [{"x": 50, "y": 9, "en": "Brain (08 Nervous)", "vn": "Não bộ (Thần kinh)", "color": "#0f1d32", "cue_en": "Command center coordinating all 11 systems", "cue_vn": "Trung tâm điều khiển phối hợp cả 11 hệ cơ quan"}, {"x": 44, "y": 29, "en": "Right lung (05 Resp.)", "vn": "Phổi phải (Hô hấp)", "color": "#0e7490", "cue_en": "Viewer's left chest: draws O₂ into blood", "cue_vn": "Phía trái hình (ngực phải): nạp oxygen vào máu"}, {"x": 45, "y": 35, "en": "Liver (04 Digestive)", "vn": "Gan (Tiêu hóa)", "color": "#b45309", "cue_en": "Upper-right abdomen (viewer left): filters & stores glucose", "cue_vn": "Nằm trên phải ổ bụng (trái hình): lọc máu & dự trữ"}, {"x": 37, "y": 25, "en": "Shoulder bones (02)", "vn": "Khung xương vai", "color": "#0f1d32", "cue_en": "Exposed skeletal armor on viewer's left side", "cue_vn": "Khung xương nâng đỡ và bảo vệ nửa trái hình"}, {"x": 43, "y": 60, "en": "Thigh muscles (03)", "vn": "Cơ đùi (Vận động)", "color": "#b83b2a", "cue_en": "Powerful skeletal muscles driving locomotion", "cue_vn": "Khối cơ vận động lớn tạo lực di chuyển cơ thể"}, {"x": 56, "y": 29, "en": "Left lung (05 Resp.)", "vn": "Phổi trái (Hô hấp)", "color": "#0e7490", "cue_en": "Viewer's right chest: 2 lobes leaving room for heart", "cue_vn": "Phía phải hình (ngực trái): 2 thùy nhường chỗ cho tim"}, {"x": 51, "y": 30, "en": "Heart (06 Circulatory)", "vn": "Tim (Tuần hoàn)", "color": "#b83b2a", "cue_en": "Center-left pump sending blood to 37T cells", "cue_vn": "Bơm trung tâm đẩy máu nuôi 37 nghìn tỉ tế bào"}, {"x": 53, "y": 37, "en": "Stomach (04 Digestive)", "vn": "Dạ dày (Tiêu hóa)", "color": "#b45309", "cue_en": "J-shaped pouch on viewer's right breaking down food", "cue_vn": "Túi hình chữ J bên phải hình tiêu hóa thức ăn"}, {"x": 51, "y": 45, "en": "Small intestine (04)", "vn": "Ruột non (Hấp thụ)", "color": "#b83b2a", "cue_en": "Coiled central tube absorbing nutrients into blood", "cue_vn": "Ống cuộn trung tâm hấp thụ dinh dưỡng vào máu"}, {"x": 56, "y": 58, "en": "Femoral vessels (06)", "vn": "Mạch máu đùi", "color": "#0e7490", "cue_en": "Red artery & blue vein supplying lower limb", "cue_vn": "Động mạch đỏ & tĩnh mạch xanh nuôi chi dưới"}]}, {"id": "life_cycle", "system": "homeostasis", "title_en": "5 Stages of the Human Life Cycle", "title_vn": "5 Giai Đoạn Vòng Đời Con Người", "src": "images/plate_10_life_cycle.jpg", "hotspots": [{"x": 11, "y": 68, "en": "1. Infancy (0–3 yrs)", "vn": "Sơ sinh & Nhà trẻ", "color": "#0e7490", "cue_en": "Far left: fastest brain growth & motor milestones", "cue_vn": "Ngoài cùng trái: não phát triển nhanh nhất, tập đi nói"}, {"x": 27, "y": 60, "en": "2. Childhood (4–11 yrs)", "vn": "Tuổi Nhi đồng", "color": "#b45309", "cue_en": "Second figure: steady height growth & skill learning", "cue_vn": "Nhân vật thứ 2: tăng trưởng ổn định, học kỹ năng"}, {"x": 45, "y": 53, "en": "3. Adolescence (12–18)", "vn": "Tuổi Vị thành niên", "color": "#b83b2a", "cue_en": "Center figure: puberty hormone surge & growth spurt", "cue_vn": "Nhân vật ở giữa: dậy thì, bứt phá chiều cao & tư duy"}, {"x": 66, "y": 50, "en": "4. Adulthood (19–64)", "vn": "Tuổi Trưởng thành", "color": "#0f1d32", "cue_en": "Fourth figure: peak physical maturity & reproduction", "cue_vn": "Nhân vật thứ 4: hoàn thiện thể chất & khả năng sinh sản"}, {"x": 87, "y": 51, "en": "5. Healthy Senior (65+)", "vn": "Tuổi Cao niên khỏe", "color": "#0e7490", "cue_en": "Far right: active aging via movement & lifelong care", "cue_vn": "Ngoài cùng phải: sống khỏe, năng động nhờ rèn luyện"}]}], "glossary": [{"term": "Acrosome", "vn": "Thể đỉnh tinh trùng", "def": "Enzyme cap at the sperm tip that dissolves the egg's outer coat."}, {"term": "Adolescence", "vn": "Tuổi vị thành niên", "def": "Transitional stage between childhood and adulthood marked by puberty."}, {"term": "Allele", "vn": "Allele (Alen)", "def": "Alternative form of a gene located at the same chromosome position."}, {"term": "Amniotic fluid", "vn": "Nước ối", "def": "Protective liquid inside the amniotic sac that cushions the fetus."}, {"term": "Amniotic sac", "vn": "Túi ối", "def": "Fluid-filled membrane surrounding and protecting the developing embryo/fetus."}, {"term": "ATP", "vn": "Adenosine triphosphate", "def": "Primary energy currency molecule produced by mitochondria."}, {"term": "Autosome", "vn": "Nhiễm sắc thể thường", "def": "Any of the 22 non-sex chromosome pairs in human cells."}, {"term": "Blastocyst", "vn": "Phôi nang", "def": "Hollow ball of cells (~Day 5–7) that implants into the uterine lining."}, {"term": "Cell membrane", "vn": "Màng sinh chất", "def": "Selectively permeable lipid bilayer enclosing every human cell."}, {"term": "Centromere", "vn": "Tâm động", "def": "Pinched central region joining two sister chromatids of a chromosome."}, {"term": "Cervix", "vn": "Cổ tử cung", "def": "Narrow muscular lower opening of the uterus leading to the vagina."}, {"term": "Chromatid", "vn": "Chromatid (Crômatit)", "def": "One of two identical longitudinal halves of a replicated chromosome."}, {"term": "Chromatin", "vn": "Chất nhiễm sắc", "def": "DNA tightly wound around histone proteins inside the cell nucleus."}, {"term": "Chromosome", "vn": "Nhiễm sắc thể (NST)", "def": "Condensed DNA–protein structure carrying genes (46 in human body cells)."}, {"term": "Codominance", "vn": "Đồng trội", "def": "Inheritance pattern where both alleles express equally (e.g., Type AB blood)."}, {"term": "Cytoplasm", "vn": "Tế bào chất", "def": "Gel-like interior of a cell holding organelles and metabolic reactions."}, {"term": "Diploid (2n)", "vn": "Lưỡng bội (2n)", "def": "Cell containing two complete sets of chromosomes (46 in humans)."}, {"term": "DNA", "vn": "Deoxyribonucleic acid", "def": "Double-helix molecule encoding genetic instructions in A–T, C–G base pairs."}, {"term": "Dominant allele", "vn": "Allele trội", "def": "Allele that expresses its trait even when only one copy is present."}, {"term": "Embryo", "vn": "Phôi", "def": "Developing human organism from implantation through Week 8."}, {"term": "Endometrium", "vn": "Niêm mạc tử cung", "def": "Blood-rich inner lining of the uterus where a blastocyst implants."}, {"term": "Endoplasmic reticulum", "vn": "Lưới nội chất", "def": "Membrane network synthesizing proteins (rough ER) and lipids (smooth ER)."}, {"term": "Epididymis", "vn": "Mào tinh hoàn", "def": "Coiled tube atop each testis where sperm mature and are stored."}, {"term": "Estrogen", "vn": "Hormone Estrogen", "def": "Primary female sex hormone regulating puberty and the uterine lining."}, {"term": "Fallopian tube", "vn": "Ống dẫn trứng", "def": "Tube carrying the ovum from ovary to uterus; normal site of fertilization."}, {"term": "Fertilization", "vn": "Thụ tinh", "def": "Fusion of a haploid sperm (23) and ovum (23) to form a diploid zygote (46)."}, {"term": "Fetus", "vn": "Thai nhi", "def": "Developing human from Week 9 of pregnancy until birth."}, {"term": "Gamete", "vn": "Giao tử", "def": "Haploid reproductive cell (sperm or ovum) containing 23 chromosomes."}, {"term": "Gene", "vn": "Gene (Gen)", "def": "Specific segment of DNA coding for a protein or inherited trait."}, {"term": "Genotype", "vn": "Kiểu gene", "def": "Actual combination of alleles an individual inherits (e.g., IᴬIᴼ)."}, {"term": "Golgi apparatus", "vn": "Bộ máy Golgi", "def": "Organelle that modifies, sorts, and packages cellular proteins."}, {"term": "Haploid (n)", "vn": "Đơn bội (n)", "def": "Cell containing a single set of 23 unpaired chromosomes (gametes)."}, {"term": "Histone", "vn": "Protein Histone", "def": "Spool-like proteins around which DNA coils to form nucleosomes."}, {"term": "Homeostasis", "vn": "Cân bằng nội môi", "def": "Dynamic maintenance of stable internal temperature, pH, glucose, and fluids."}, {"term": "Karyotype", "vn": "Bộ nhiễm sắc thể (Karyotype)", "def": "Ordered visual profile of all 23 chromosome pairs in a human cell."}, {"term": "Meiosis", "vn": "Giảm phân", "def": "Cell division halving chromosome number (46 → 23) to produce gametes."}, {"term": "Menstrual cycle", "vn": "Chu kỳ kinh nguyệt", "def": "Monthly ~28-day hormonal cycle preparing the uterus for possible pregnancy."}, {"term": "Mitochondrion", "vn": "Ti thể", "def": "Double-membraned organelle generating ATP via cellular respiration."}, {"term": "Nucleus", "vn": "Nhân tế bào", "def": "Control center of the eukaryotic cell housing DNA and chromosomes."}, {"term": "Ovary", "vn": "Buồng trứng", "def": "Female reproductive organ producing ova and secreting estrogen/progesterone."}, {"term": "Ovulation", "vn": "Sự rụng trứng", "def": "Release of a mature egg from an ovary around Day 14 of the cycle."}, {"term": "Phenotype", "vn": "Kiểu hình", "def": "Observable physical or biochemical trait (e.g., Blood Type A)."}, {"term": "Placenta", "vn": "Nhau thai", "def": "Temporary maternal–fetal organ exchanging O₂, nutrients, and wastes."}, {"term": "Progesterone", "vn": "Hormone Progesterone", "def": "Hormone maintaining a thick, nourished endometrium during the luteal phase."}, {"term": "Testis", "vn": "Tinh hoàn", "def": "Male reproductive organ producing sperm and testosterone inside the scrotum."}, {"term": "Thermoregulation", "vn": "Điều hòa thân nhiệt", "def": "Hypothalamus-guided balance keeping core body temperature near 37°C."}, {"term": "Umbilical cord", "vn": "Dây rốn", "def": "Flexible vessel cord linking the fetus's circulation to the placenta."}, {"term": "Zygote", "vn": "Hợp tử", "def": "Single diploid cell (46 chromosomes) formed immediately after fertilization."}], "quiz": [{"q_en": "Where does human fertilization normally occur?", "q_vn": "Quá trình thụ tinh ở người thường diễn ra tại vị trí nào?", "opts_en": ["Uterus (Endometrium)", "Fallopian tube (Oviduct)", "Ovary", "Cervix"], "opts_vn": ["Tử cung (Niêm mạc tử cung)", "Ống dẫn trứng (Vòi tử cung)", "Buồng trứng", "Cổ tử cung"], "ans": 1, "exp_en": "Sperm meet the released ovum in the upper one-third of the Fallopian tube (oviduct), forming a diploid zygote.", "exp_vn": "Tinh trùng gặp trứng tại 1/3 phía ngoài của ống dẫn trứng, tạo thành hợp tử lưỡng bội (2n = 46)."}, {"q_en": "Which organ produces both sperm and the male hormone testosterone?", "q_vn": "Cơ quan nào vừa sản sinh tinh trùng vừa tiết hormone testosterone?", "opts_en": ["Prostate gland", "Seminal vesicle", "Testis", "Epididymis"], "opts_vn": ["Tuyến tiền liệt", "Túi tinh", "Tinh hoàn", "Mào tinh hoàn"], "ans": 2, "exp_en": "The testes (located in the cooler scrotum) produce sperm and secrete testosterone.", "exp_vn": "Tinh hoàn (nằm trong bìu có nhiệt độ thấp hơn thân nhiệt) đảm nhiệm tạo tinh trùng và tiết testosterone."}, {"q_en": "In a typical 28-day menstrual cycle, on approximately which day does ovulation occur?", "q_vn": "Trong chu kỳ kinh nguyệt chuẩn 28 ngày, sự rụng trứng thường xảy ra vào khoảng ngày thứ mấy?", "opts_en": ["Day 1", "Day 5", "Day 14", "Day 28"], "opts_vn": ["Ngày 1", "Ngày 5", "Ngày 14", "Ngày 28"], "ans": 2, "exp_en": "Around Day 14, an estrogen/LH surge triggers the ovary to release a mature ovum.", "exp_vn": "Khoảng ngày 14, đỉnh estrogen và LH kích thích buồng trứng phóng thích trứng chín."}, {"q_en": "What is the primary function of the placenta during pregnancy?", "q_vn": "Chức năng chính của nhau thai trong suốt thai kỳ là gì?", "opts_en": ["Mix maternal and fetal blood directly", "Exchange oxygen, nutrients, and wastes without mixing blood", "Store milk for breastfeeding", "Produce sperm cells"], "opts_vn": ["Hòa trộn trực tiếp máu mẹ và máu con", "Trao đổi oxygen, chất dinh dưỡng và chất thải mà không hòa lẫn máu", "Dự trữ sữa cho trẻ sơ sinh", "Sản sinh giao tử"], "ans": 1, "exp_en": "The placenta transfers oxygen, glucose, and antibodies to the fetus and removes CO₂ and urea while keeping the two bloodstreams separate.", "exp_vn": "Nhau thai chuyển oxygen, glucose, kháng thể cho thai và thải CO₂, urea ra máu mẹ mà hai dòng máu không hòa lẫn."}, {"q_en": "Which organelle is the powerhouse of the human cell, generating ATP through cellular respiration?", "q_vn": "Bào quan nào là nhà máy năng lượng của tế bào người, tổng hợp ATP qua hô hấp tế bào?", "opts_en": ["Golgi apparatus", "Lysosome", "Mitochondrion", "Centriole"], "opts_vn": ["Bộ máy Golgi", "Lysosome", "Ti thể (Mitochondrion)", "Trung thể"], "ans": 2, "exp_en": "Mitochondria convert glucose and oxygen into usable chemical energy (ATP); sperm midpieces are packed with them to power swimming.", "exp_vn": "Ti thể chuyển hóa glucose và oxygen thành năng lượng ATP; phần cổ tinh trùng chứa rất nhiều ti thể để giúp tinh trùng bơi."}, {"q_en": "How many chromosomes are in a normal human body (somatic) cell versus a gamete (sperm or egg)?", "q_vn": "Một tế bào sinh dưỡng bình thường và một giao tử (trứng/tinh trùng) ở người chứa bao nhiêu NST?", "opts_en": ["23 in body cell; 46 in gamete", "46 in body cell; 23 in gamete", "46 in both", "22 in body cell; 22 in gamete"], "opts_vn": ["23 ở tế bào sinh dưỡng; 46 ở giao tử", "46 ở tế bào sinh dưỡng; 23 ở giao tử", "46 ở cả hai loại", "22 ở tế bào sinh dưỡng; 22 ở giao tử"], "ans": 1, "exp_en": "Human somatic cells are diploid (2n = 46 = 23 pairs), while gametes are haploid (n = 23) so fertilization restores 46.", "exp_vn": "Tế bào sinh dưỡng mang bộ lưỡng bội 2n = 46 (23 cặp), còn giao tử mang bộ đơn bội n = 23 để khi thụ tinh khôi phục lại 46."}, {"q_en": "In DNA base pairing, Adenine (A) always pairs with Thymine (T), and Cytosine (C) pairs with:", "q_vn": "Theo nguyên tắc bổ sung của DNA, Adenine (A) liên kết với Thymine (T), còn Cytosine (C) liên kết với:", "opts_en": ["Uracil (U)", "Guanine (G)", "Adenine (A)", "Thymine (T)"], "opts_vn": ["Uracil (U)", "Guanine (G)", "Adenine (A)", "Thymine (T)"], "ans": 1, "exp_en": "DNA follows complementary base pairing: A–T (2 hydrogen bonds) and C–G (3 hydrogen bonds).", "exp_vn": "DNA tuân theo nguyên tắc bổ sung: A–T (2 liên kết hydrogen) và C–G (3 liên kết hydrogen)."}, {"q_en": "Which parent's gamete determines the biological sex (XX or XY) of a human baby?", "q_vn": "Giao tử của bố hay mẹ quyết định giới tính sinh học (XX hay XY) của thai nhi?", "opts_en": ["Mother's egg (always X)", "Father's sperm (50% X or 50% Y)", "Both equally", "Placental hormones"], "opts_vn": ["Trứng của mẹ (luôn mang X)", "Tinh trùng của bố (50% X hoặc 50% Y)", "Cả hai đều có 2 loại giao tử", "Hormone nhau thai"], "ans": 1, "exp_en": "Eggs always carry an X chromosome; sperm carry either X (→ XX female) or Y (→ XY male) in a 50:50 ratio.", "exp_vn": "Trứng luôn mang NST X; tinh trùng mang X (tạo XX - gái) hoặc Y (tạo XY - trai) với tỉ lệ 50:50."}, {"q_en": "If a father has genotype IᴬIᴼ (Type A) and a mother has IᴮIᴼ (Type B), which blood types can their children inherit?", "q_vn": "Nếu bố có kiểu gene IᴬIᴼ (nhóm A) và mẹ có kiểu gene IᴮIᴼ (nhóm B), con của họ có thể mang những nhóm máu nào?", "opts_en": ["Only A or B", "Only AB", "All four types: A, B, AB, or O", "Only A, B, or AB"], "opts_vn": ["Chỉ nhóm A hoặc B", "Chỉ nhóm AB", "Cả 4 nhóm: A, B, AB hoặc O", "Chỉ A, B hoặc AB"], "ans": 2, "exp_en": "Crossing IᴬIᴼ × IᴮIᴼ yields 25% IᴬIᴮ (AB), 25% IᴬIᴼ (A), 25% IᴮIᴼ (B), and 25% IᴼIᴼ (O).", "exp_vn": "Phép lai IᴬIᴼ × IᴮIᴼ tạo ra 25% IᴬIᴮ (AB), 25% IᴬIᴼ (A), 25% IᴮIᴼ (B) và 25% IᴼIᴼ (O)."}, {"q_en": "When your core body temperature rises above 37.5°C during exercise, how does the hypothalamus cool you down?", "q_vn": "Khi thân nhiệt tăng trên 37,5°C lúc vận động, vùng dưới đồi làm mát cơ thể bằng cách nào?", "opts_en": ["Vasoconstriction and shivering", "Vasodilation of skin capillaries and sweating", "Stopping blood circulation", "Storing extra subcutaneous fat"], "opts_vn": ["Co mạch máu da và run cơ", "Giãn mạch máu dưới da và tiết mồ hôi bay hơi", "Ngừng tuần hoàn máu", "Tăng tích tụ mỡ dưới da"], "ans": 1, "exp_en": "Vasodilation brings warm blood near the skin surface to radiate heat, while evaporating sweat carries away thermal energy.", "exp_vn": "Giãn mạch đưa máu ấm ra gần bề mặt da để tỏa nhiệt, đồng thời mồ hôi bay hơi giúp lấy đi nhiệt lượng dư thừa."}, {"q_en": "What is homeostasis?", "q_vn": "Cân bằng nội môi (Homeostasis) là gì?", "opts_en": ["Permanent stillness of all organs", "Maintaining stable internal conditions (temp, pH, glucose, water) despite outside changes", "Growing taller during puberty", "Dividing DNA into two cells"], "opts_vn": ["Trạng thái đứng yên của mọi cơ quan", "Duy trì ổn định môi trường trong (nhiệt độ, pH, đường huyết, nước) trước biến đổi bên ngoài", "Tăng chiều cao tuổi dậy thì", "Nhân đôi phân tử DNA"], "ans": 1, "exp_en": "Homeostasis is the dynamic balance coordinated by all 11 organ systems to keep internal conditions optimal for cells.", "exp_vn": "Cân bằng nội môi là sự duy trì ổn định động của môi trường trong nhờ sự phối hợp nhịp nhàng của cả 11 hệ cơ quan."}, {"q_en": "During a 100-meter sprint, which pair of systems delivers extra oxygen and glucose directly to working leg muscles?", "q_vn": "Khi chạy nước rút 100 m, cặp hệ cơ quan nào trực tiếp cung cấp thêm oxygen và glucose cho cơ chân?", "opts_en": ["Skeletal and Reproductive", "Respiratory and Circulatory", "Urinary and Integumentary", "Immune and Skeletal"], "opts_vn": ["Hệ Xương và Sinh sản", "Hệ Hô hấp và Tuần hoàn", "Hệ Bài tiết và Da", "Hệ Miễn dịch và Xương"], "ans": 1, "exp_en": "The respiratory system draws in more O₂ and expels CO₂ while the circulatory system pumps oxygen- and glucose-rich blood rapidly to muscles.", "exp_vn": "Hệ hô hấp tăng cường nạp O₂ – thải CO₂, còn hệ tuần hoàn tăng nhịp tim bơm máu giàu O₂ và glucose đến các cơ đang hoạt động."}], "total_pins": 76};
+
+const state = {
+  lang: 'both',
+  tab: 'atlas',
+  sysId: 'all',
+  plateIdx: 0,
+  pinIdx: 0,
+  selfTest: false,
+  visited: new Set(),
+  quizIdx: 0,
+  quizScore: 0,
+  quizAnswered: false,
+  sexTrials: { xx: 0, xy: 0 },
+  actLevel: 'rest'
+};
+
+function setLang(l) {
+  state.lang = l;
+  document.body.className = 'lang-' + l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+}
+
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+}
+
+function updateProgress() {
+  document.getElementById('progressPill').textContent = state.visited.size + ' / ' + ATLAS_DATA.total_pins + ' Explored';
+}
+
+function renderSystemBar() {
+  const bar = document.getElementById('sysBar');
+  const btns = [{ id: 'all', label_en: 'All 10 Plates', label_vn: 'Tất cả 10 hình' }].concat(
+    ATLAS_DATA.systems.map(s => ({ id: s.id, label_en: s.num + ' · ' + s.en, label_vn: s.vn }))
+  );
+  bar.innerHTML = btns.map(b =>
+    '<button class="sys-btn' + (state.sysId === b.id ? ' active' : '') + '" data-sys="' + b.id + '">' +
+    '<span class="en-only">' + b.label_en + '</span><span class="sep-both"> · </span><span class="vn-only">' + b.label_vn + '</span></button>'
+  ).join('');
+  bar.querySelectorAll('.sys-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.sysId = btn.dataset.sys;
+      const filtered = ATLAS_DATA.plates.map((p, i) => ({ p, i })).filter(x => state.sysId === 'all' || x.p.system === state.sysId);
+      if (filtered.length > 0) { state.plateIdx = filtered[0].i; state.pinIdx = 0; }
+      renderSystemBar();
+      renderPlatePills();
+      renderStage();
+    });
+  });
+}
+
+function renderPlatePills() {
+  const wrap = document.getElementById('platePills');
+  const items = ATLAS_DATA.plates.map((p, i) => ({ p, i })).filter(x => state.sysId === 'all' || x.p.system === state.sysId);
+  wrap.innerHTML = items.map(x =>
+    '<button class="plate-pill' + (x.i === state.plateIdx ? ' active' : '') + '" data-idx="' + x.i + '">' +
+    '<span class="en-only">' + x.p.title_en + '</span><span class="sep-both"> · </span><span class="vn-only">' + x.p.title_vn + '</span></button>'
+  ).join('');
+  wrap.querySelectorAll('.plate-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.plateIdx = parseInt(btn.dataset.idx, 10);
+      state.pinIdx = 0;
+      renderPlatePills();
+      renderStage();
+    });
+  });
+}
+
+function renderStage() {
+  const plate = ATLAS_DATA.plates[state.plateIdx];
+  document.getElementById('stageTitle').innerHTML =
+    '<span class="en-only">' + plate.title_en + '</span><span class="sep-both"> · </span><span class="vn-only">' + plate.title_vn + '</span>';
+  document.getElementById('stageImg').src = plate.src;
+
+  const pinsLayer = document.getElementById('pinsLayer');
+  pinsLayer.innerHTML = plate.hotspots.map((h, i) => {
+    const key = plate.id + '_' + i;
+    const isVis = state.visited.has(key);
+    const titleAttr = state.selfTest ? ('Pin ' + (i + 1)) : (h.en + ' · ' + h.vn);
+    return '<button class="pin' + (i === state.pinIdx ? ' active' : '') + (isVis ? ' visited' : '') + '" ' +
+      'style="left:' + h.x + '%; top:' + h.y + '%; background:' + h.color + ';" ' +
+      'data-pin="' + i + '" title="' + titleAttr + '">' + (i + 1) + '</button>';
+  }).join('');
+
+  pinsLayer.querySelectorAll('.pin').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.pinIdx = parseInt(btn.dataset.pin, 10);
+      state.visited.add(plate.id + '_' + state.pinIdx);
+      updateProgress();
+      renderStage();
+    });
+  });
+
+  state.visited.add(plate.id + '_' + state.pinIdx);
+  updateProgress();
+  renderDetailCard(plate);
+}
+
+function renderDetailCard(plate) {
+  const h = plate.hotspots[state.pinIdx];
+  document.getElementById('detailBadge').textContent = 'PIN ' + (state.pinIdx + 1) + ' OF ' + plate.hotspots.length + ' · 1-PIN-1-STRUCTURE';
+  document.getElementById('detailEn').textContent = h.en;
+  document.getElementById('detailVn').textContent = h.vn;
+  document.getElementById('cueEn').textContent = h.cue_en;
+  document.getElementById('cueVn').textContent = h.cue_vn;
+
+  const chips = document.getElementById('chipList');
+  chips.innerHTML = plate.hotspots.map((x, i) =>
+    '<button class="chip' + (i === state.pinIdx ? ' active' : '') + '" data-chip="' + i + '">' +
+    (i + 1) + '. <span class="en-only">' + x.en + '</span><span class="sep-both"> · </span><span class="vn-only">' + x.vn + '</span></button>'
+  ).join('');
+  chips.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      state.pinIdx = parseInt(c.dataset.chip, 10);
+      state.visited.add(plate.id + '_' + state.pinIdx);
+      updateProgress();
+      renderStage();
+    });
+  });
+}
+
+/* SIM 1: ABO BLOOD & XX/XY */
+function aboPheno(a1, a2) {
+  const pair = [a1, a2].sort().join('');
+  if (pair === 'AA' || pair === 'AO') return 'A';
+  if (pair === 'BB' || pair === 'BO') return 'B';
+  if (pair === 'AB') return 'AB';
+  return 'O';
+}
+function fmtAllele(a) { return a === 'A' ? 'Iᴬ' : (a === 'B' ? 'Iᴮ' : 'Iᴼ'); }
+
+function renderABO() {
+  const f = document.getElementById('fatherGeno').value;
+  const m = document.getElementById('motherGeno').value;
+  const fa = [f[0], f[1]], ma = [m[0], m[1]];
+  const counts = { A: 0, B: 0, AB: 0, O: 0 };
+  let html = '<tr><th>M \ F</th><th>' + fmtAllele(fa[0]) + '</th><th>' + fmtAllele(fa[1]) + '</th></tr>';
+  for (let r = 0; r < 2; r++) {
+    html += '<tr><th>' + fmtAllele(ma[r]) + '</th>';
+    for (let c = 0; c < 2; c++) {
+      const ph = aboPheno(fa[c], ma[r]);
+      counts[ph]++;
+      const g = [fa[c], ma[r]].sort().map(fmtAllele).join('');
+      html += '<td>' + g + '<br><span style="font-size:11px;color:var(--teal);">Type ' + ph + '</span></td>';
+    }
+    html += '</tr>';
+  }
+  document.getElementById('punnettTable').innerHTML = html;
+
+  const colors = { A: '#B83B2A', B: '#0E7490', AB: '#B45309', O: '#0F1D32' };
+  document.getElementById('aboBars').innerHTML = ['A', 'B', 'AB', 'O'].map(t => {
+    const pct = counts[t] * 25;
+    return '<div class="bar-row"><span style="width:68px;">Type ' + t + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + colors[t] + ';"></div></div>' +
+      '<span style="width:40px;text-align:right;">' + pct + '%</span></div>';
+  }).join('');
+}
+
+/* SIM 2: THERMOREGULATION */
+function renderThermo() {
+  const amb = parseInt(document.getElementById('ambSlider').value, 10);
+  document.getElementById('ambVal').textContent = amb + '°C';
+  const heatLoad = (amb - 22) * 0.045 + (state.actLevel === 'sprint' ? 1.15 : (state.actLevel === 'jog' ? 0.55 : 0));
+  const rawCore = 37.0 + heatLoad * 0.65;
+  const clamped = Math.max(35.8, Math.min(38.6, rawCore));
+  document.getElementById('coreTemp').textContent = clamped.toFixed(1) + '°C';
+
+  const pill = document.getElementById('thermoStatus');
+  const vEl = document.getElementById('vesselState');
+  const sEl = document.getElementById('sweatState');
+  const mEl = document.getElementById('shiverState');
+  const ex = document.getElementById('thermoExplain');
+
+  if (clamped >= 37.4) {
+    pill.textContent = 'COOLING ACTIVE · ĐANG TỎA NHIỆT';
+    pill.style.background = '#FEE2E2'; pill.style.color = '#B83B2A';
+    vEl.textContent = 'Vasodilation (Wide)'; sEl.textContent = 'High Sweat'; mEl.textContent = 'Relaxed';
+    ex.innerHTML = '<b>Hypothalamus response:</b> Skin capillaries widen to radiate excess heat and sweat glands evaporate water to bring core temperature back toward 37.0°C.<br><i>Vùng dưới đồi ra lệnh giãn mạch da và tăng tiết mồ hôi bay hơi để hạ thân nhiệt về 37°C.</i>';
+  } else if (clamped <= 36.6) {
+    pill.textContent = 'WARMING ACTIVE · ĐANG GIỮ & SINH NHIỆT';
+    pill.style.background = '#ECFEFF'; pill.style.color = '#0E7490';
+    vEl.textContent = 'Vasoconstriction (Narrow)'; sEl.textContent = 'Paused'; mEl.textContent = 'Shivering!';
+    ex.innerHTML = '<b>Hypothalamus response:</b> Skin vessels narrow to conserve warm blood internally while rapid muscle shivering burns ATP to generate heat.<br><i>Mạch máu da co hẹp giảm mất nhiệt, cơ vân run nhẹ sinh nhiệt giữ ấm lõi cơ thể.</i>';
+  } else {
+    pill.textContent = 'HOMEOSTASIS · CÂN BẰNG 37.0°C';
+    pill.style.background = '#DCFCE7'; pill.style.color = '#166534';
+    vEl.textContent = 'Normal'; sEl.textContent = 'Minimal'; mEl.textContent = 'Relaxed';
+    ex.innerHTML = '<b>Optimal zone:</b> Heat production matches heat loss—enzymes and all 11 organ systems operate at peak efficiency.<br><i>Trạng thái cân bằng lí tưởng: sinh nhiệt bằng tỏa nhiệt, các enzyme hoạt động tối ưu.</i>';
+  }
+}
+
+/* TAB 3: QUIZ */
+function renderQuiz() {
+  const box = document.getElementById('quizContainer');
+  if (state.quizIdx >= ATLAS_DATA.quiz.length) {
+    box.innerHTML = '<div style="text-align:center; padding:20px;">' +
+      '<div style="font-size:28px; font-weight:900; color:var(--teal);">' + state.quizScore + ' / ' + ATLAS_DATA.quiz.length + '</div>' +
+      '<div style="font-size:16px; font-weight:800; margin:8px 0;">Challenge Complete! · Hoàn thành thử thách Tập 4!</div>' +
+      '<button id="restartQuizBtn" class="sys-btn active" style="margin-top:10px;">Try Again · Làm lại</button></div>';
+    document.getElementById('restartQuizBtn').addEventListener('click', () => {
+      state.quizIdx = 0; state.quizScore = 0; state.quizAnswered = false; renderQuiz();
+    });
+    return;
+  }
+  const q = ATLAS_DATA.quiz[state.quizIdx];
+  const letters = ['A', 'B', 'C', 'D'];
+  box.innerHTML =
+    '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:8px;">' +
+    '<span>Question ' + (state.quizIdx + 1) + ' / ' + ATLAS_DATA.quiz.length + '</span><span>Score: ' + state.quizScore + '</span></div>' +
+    '<div style="font-size:16px;font-weight:800;color:var(--navy);">' + q.q_en + '</div>' +
+    '<div style="font-size:14px;font-style:italic;color:var(--teal);margin:3px 0 10px;">' + q.q_vn + '</div>' +
+    '<div id="qOpts">' + q.opts_en.map((o, i) =>
+      '<button class="q-opt-btn" data-opt="' + i + '"><b>' + letters[i] + '.</b> ' + o + ' <span style="color:var(--muted);font-style:italic;">(' + q.opts_vn[i] + ')</span></button>'
+    ).join('') + '</div>' +
+    '<div id="qFeedback" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--bone);border-left:4px solid var(--teal);"></div>' +
+    '<button id="nextQBtn" class="sys-btn active" style="display:none;margin-top:12px;">Next Question · Câu tiếp theo →</button>';
+
+  box.querySelectorAll('.q-opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const pick = parseInt(btn.dataset.opt, 10);
+      if (pick === q.ans) { state.quizScore++; btn.classList.add('correct'); }
+      else {
+        btn.classList.add('wrong');
+        box.querySelector('.q-opt-btn[data-opt="' + q.ans + '"]').classList.add('correct');
+      }
+      const fb = document.getElementById('qFeedback');
+      fb.style.display = 'block';
+      fb.innerHTML = '<div style="font-size:13.5px;font-weight:700;color:var(--navy);">' + q.exp_en + '</div>' +
+        '<div style="font-size:13px;font-style:italic;color:var(--slate);margin-top:3px;">' + q.exp_vn + '</div>';
+      document.getElementById('nextQBtn').style.display = 'inline-block';
+    });
+  });
+  document.getElementById('nextQBtn').addEventListener('click', () => {
+    state.quizIdx++; state.quizAnswered = false; renderQuiz();
+  });
+}
+
+/* TAB 4: GLOSSARY */
+function renderGlossary(qText) {
+  const q = (qText || '').toLowerCase().trim();
+  const list = ATLAS_DATA.glossary.filter(g => !q || g.term.toLowerCase().includes(q) || g.vn.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+  document.getElementById('glossCards').innerHTML = list.map(g =>
+    '<div class="gloss-item"><div style="font-size:14px;font-weight:800;color:var(--navy);">' + g.term + '</div>' +
+    '<div style="font-size:12.5px;font-weight:700;color:var(--teal);margin:2px 0;">' + g.vn + '</div>' +
+    '<div style="font-size:12.5px;color:var(--slate);">' + g.def + '</div></div>'
+  ).join('');
+}
+
+/* INIT LISTENERS */
+document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.getElementById('selfTestToggle').addEventListener('change', e => { state.selfTest = e.target.checked; renderStage(); });
+document.getElementById('fatherGeno').addEventListener('change', renderABO);
+document.getElementById('motherGeno').addEventListener('change', renderABO);
+document.getElementById('sexTrialBtn').addEventListener('click', () => {
+  const isXY = Math.random() < 0.5;
+  if (isXY) state.sexTrials.xy++; else state.sexTrials.xx++;
+  const tot = state.sexTrials.xx + state.sexTrials.xy;
+  const res = isXY ? 'Sperm Y + Egg X → 44A + XY (Male · Con trai)' : 'Sperm X + Egg X → 44A + XX (Female · Con gái)';
+  document.getElementById('sexStats').innerHTML = '<b>' + res + '</b><br>Total trials: ' + tot + ' (XX: ' + state.sexTrials.xx + ' · XY: ' + state.sexTrials.xy + ')';
+});
+document.getElementById('ambSlider').addEventListener('input', renderThermo);
+document.querySelectorAll('.act-btn').forEach(b => b.addEventListener('click', () => {
+  state.actLevel = b.dataset.act;
+  document.querySelectorAll('.act-btn').forEach(x => x.classList.toggle('active', x === b));
+  renderThermo();
+}));
+document.getElementById('glossSearch').addEventListener('input', e => renderGlossary(e.target.value));
+
+renderSystemBar();
+renderPlatePills();
+renderStage();
+renderABO();
+renderThermo();
+renderQuiz();
+renderGlossary('');
+</script>
+</body>
+</html>

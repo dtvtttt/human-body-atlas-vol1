@@ -3,532 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DTV Human Body Visual Atlas — Volume 3: Control &amp; Defense</title>
+<title>DTV Human Body Visual Atlas — Complete 4-Volume Hub (11 Systems)</title>
 <style>
   :root {
     --navy: #0F1D32;
     --crimson: #B83B2A;
     --teal: #0E7490;
     --amber: #B45309;
-    --bone: #F7F3EC;
-    --slate: #334155;
-    --muted: #64748B;
+    --forest: #166534;
     --line: #CBD5E1;
-    --bg: #F8FAFC;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--navy);
-    line-height: 1.45;
-  }
-  .en-only, .vn-only, .sep-both { display: inline; }
-  body.lang-en .vn-only, body.lang-en .sep-both { display: none !important; }
-  body.lang-vn .en-only, body.lang-vn .sep-both { display: none !important; }
-  .sep-both { color: #94A3B8; font-weight: 500; }
-
-  .topbar {
-    background: linear-gradient(135deg, #0b1526 0%, #142a46 100%);
-    color: #ffffff;
-    padding: 12px 18px;
-    border-bottom: 3px solid var(--teal);
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    box-shadow: 0 4px 16px rgba(15,29,50,0.18);
-  }
-  .topbar-inner {
-    max-width: 1220px;
-    margin: 0 auto;
+  html, body { height: 100%; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; background: #0b1526; color: #ffffff; overflow: hidden; }
+  .hub-shell { display: flex; flex-direction: column; height: 100vh; }
+  .hub-bar {
+    background: linear-gradient(135deg, #091220 0%, #132845 100%);
+    border-bottom: 2px solid #0E7490;
+    padding: 8px 14px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+    flex-shrink: 0;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand img { width: 38px; height: 38px; border-radius: 9px; background: #ffffff; padding: 2px; object-fit: contain; }
-  .brand-title { font-size: 15px; font-weight: 800; }
-  .brand-sub { font-size: 12px; color: #CBD5E1; }
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .lang-pill { display: inline-flex; background: rgba(255,255,255,0.12); border-radius: 999px; padding: 3px; gap: 2px; }
-  .lang-btn { border: none; background: transparent; color: #E2E8F0; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
-  .lang-btn.active { background: var(--teal); color: #ffffff; }
-  .progress-pill { background: rgba(180,83,9,0.35); border: 1px solid rgba(253,230,138,0.45); color: #FEF3C7; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
-
-  .wrap { max-width: 1220px; margin: 0 auto; padding: 16px; }
-  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .nav-tab { border: 1px solid var(--line); background: #ffffff; color: var(--navy); font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .nav-tab.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-  .nav-tab .badge { background: rgba(14,116,144,0.12); color: var(--teal); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
-  .nav-tab.active .badge { background: rgba(253,230,138,0.22); color: #FDE68A; }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  .sys-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .sys-btn { border: 1px solid var(--line); background: #ffffff; color: var(--slate); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-  .sys-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
-
-  .plate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 14px; }
-  .plate-btn { text-align: left; border: 1px solid var(--line); background: #ffffff; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
-  .plate-btn.active { background: var(--crimson); color: #ffffff; border-color: var(--crimson); }
-  .plate-btn .pt-title { font-size: 12.5px; font-weight: 800; display: block; }
-  .plate-btn.active .sep-both { color: rgba(255,255,255,0.75); }
-  .plate-btn .pt-meta { font-size: 11px; opacity: 0.8; font-style: italic; }
-
-  .explorer-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
-  @media (max-width: 900px) { .explorer-layout { grid-template-columns: 1fr; } }
-  .stage-card { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-  .stage-wrap { position: relative; width: 100%; background: #ffffff; border-radius: 10px; overflow: hidden; }
-  .stage-wrap img { display: block; width: 100%; height: auto; max-height: 620px; object-fit: contain; margin: 0 auto; }
-  .hotspot-layer { position: absolute; inset: 0; pointer-events: none; }
-  .pin {
-    position: absolute; transform: translate(-50%, -50%);
-    width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #ffffff;
-    color: #ffffff; font-size: 10.5px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; pointer-events: auto;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.35); transition: transform 0.15s;
+  .hub-brand { display: flex; align-items: center; gap: 9px; }
+  .hub-brand img { width: 32px; height: 32px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; }
+  .hub-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
+  .hub-sub { font-size: 11px; color: #94A3B8; }
+  .vol-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .vol-tab {
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #E2E8F0;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
   }
-  .pin:hover, .pin.active { transform: translate(-50%, -50%) scale(1.25); z-index: 10; box-shadow: 0 0 0 4px rgba(253,230,138,0.8), 0 3px 10px rgba(0,0,0,0.4); }
-
-  .inspector-card { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-  .insp-head { border-bottom: 2px solid var(--navy); padding-bottom: 8px; margin-bottom: 10px; }
-  .insp-head h3 { font-size: 15px; font-weight: 800; }
-  .insp-list { display: flex; flex-direction: column; gap: 7px; max-height: 500px; overflow-y: auto; }
-  .insp-item { border: 1px solid #E2E8F0; border-radius: 9px; padding: 8px 10px; cursor: pointer; display: flex; align-items: flex-start; gap: 9px; }
-  .insp-item:hover { background: #F8FAFC; border-color: var(--navy); }
-  .insp-item.active { background: #FFF7F5; border-color: var(--crimson); }
-  .insp-num { width: 22px; height: 22px; border-radius: 50%; color: #ffffff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
-  .cue-txt { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-
-  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
-  .sim-card { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-  .sim-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-  .sim-ctrl { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-  .btn { border: none; background: var(--navy); color: #ffffff; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
-  .btn.teal { background: var(--teal); }
-  .btn.crimson { background: var(--crimson); }
-  .btn.amber { background: var(--amber); }
-  .sim-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .sim-m { background: var(--bone); border: 1px solid #E7E5E4; border-radius: 8px; padding: 8px; text-align: center; }
-  .sim-m b { display: block; font-size: 14.5px; color: var(--crimson); }
-  .sim-m span { font-size: 11px; color: var(--slate); font-weight: 600; }
-
-  .quiz-box { background: #ffffff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; max-width: 820px; margin: 0 auto; }
-  .q-opt { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: #ffffff; padding: 10px 14px; border-radius: 10px; margin-top: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
-  .q-opt.correct { background: #ECFDF5; border-color: #10B981; color: #065F46; }
-  .q-opt.wrong { background: #FEF2F2; border-color: #EF4444; color: #991B1B; }
-  .q-exp { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--bone); border-left: 4px solid var(--teal); font-size: 13px; display: none; }
-
-  .gloss-search { width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; margin-bottom: 12px; }
-  .gloss-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
-  .gloss-card { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .gloss-card b { color: var(--teal); font-size: 13.5px; display: block; margin-bottom: 3px; }
-  .gloss-card span { font-size: 12.5px; color: var(--slate); }
+  .vol-tab:hover { background: rgba(255,255,255,0.16); }
+  .vol-tab.active[data-vol="vol1"] { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .vol-tab.active[data-vol="vol2"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .vol-tab.active[data-vol="vol3"] { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .vol-tab.active[data-vol="vol4"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .hub-frame-wrap { flex: 1; position: relative; background: #F8FAFC; }
+  iframe#volFrame { width: 100%; height: 100%; border: none; display: block; }
 </style>
 </head>
-<body class="lang-both">
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
+<body>
+<div class="hub-shell">
+  <header class="hub-bar">
+    <div class="hub-brand">
       <img src="images/dtv_logo.png" alt="DTV Logo">
       <div>
-        <div class="brand-title">
-          <span class="en-only">THE HUMAN BODY · VOL 3: CONTROL &amp; DEFENSE</span><span class="sep-both"> · </span><span class="vn-only">TẬP 3: ĐIỀU KHIỂN &amp; BẢO VỆ</span>
-        </div>
-        <div class="brand-sub">DTV Education Interactive Bilingual Visual Atlas · dtvedu.id.vn</div>
+        <div class="hub-title">DTV HUMAN BODY VISUAL ATLAS · COMPLETE 4-VOLUME HUB</div>
+        <div class="hub-sub">11 Organ Systems · 36 Plates · 8 Live Simulators · dtvedu.id.vn</div>
       </div>
     </div>
-    <div class="controls">
-      <div class="lang-pill">
-        <button class="lang-btn active" onclick="setLang('both', this)">EN–VN</button>
-        <button class="lang-btn" onclick="setLang('en', this)">English</button>
-        <button class="lang-btn" onclick="setLang('vn', this)">Tiếng Việt</button>
-      </div>
-      <div class="progress-pill" id="progPill">0 / 72 Explored</div>
-    </div>
+    <nav class="vol-tabs" role="tablist">
+      <button class="vol-tab active" data-vol="vol1">Vol 1 · Framework (01–03)</button>
+      <button class="vol-tab" data-vol="vol2">Vol 2 · Fuel &amp; Flow (04–07)</button>
+      <button class="vol-tab" data-vol="vol3">Vol 3 · Control &amp; Defense (08–10)</button>
+      <button class="vol-tab" data-vol="vol4">Vol 4 · Continuity &amp; Life (11–13)</button>
+    </nav>
+  </header>
+  <div class="hub-frame-wrap">
+    <iframe id="volFrame" src="vol1/index.html" title="DTV Human Body Visual Atlas Volume Viewer"></iframe>
   </div>
-</header>
-
-<main class="wrap">
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('explorer', this)">
-      🔬 <span class="en-only">Atlas Explorer</span><span class="sep-both"> · </span><span class="vn-only">Khám Phá Atlas</span>
-      <span class="badge">10 Plates · 72 Pins</span>
-    </button>
-    <button class="nav-tab" onclick="switchTab('sim', this)">
-      ⚡ <span class="en-only">Live Physiology Lab</span><span class="sep-both"> · </span><span class="vn-only">Mô Phỏng Tương Tác</span>
-      <span class="badge">2 Sims</span>
-    </button>
-    <button class="nav-tab" onclick="switchTab('quiz', this)">
-      🏆 <span class="en-only">Bilingual Challenge</span><span class="sep-both"> · </span><span class="vn-only">Thử Tài 12 Câu</span>
-      <span class="badge">12 Qs</span>
-    </button>
-    <button class="nav-tab" onclick="switchTab('glossary', this)">
-      📖 <span class="en-only">IUPAC Glossary</span><span class="sep-both"> · </span><span class="vn-only">Từ Điển Thuật Ngữ</span>
-      <span class="badge">48 Terms</span>
-    </button>
-  </div>
-
-  <!-- TAB 1: EXPLORER -->
-  <section id="tab-explorer" class="panel active">
-    <div class="sys-bar" id="sysBar"></div>
-    <div class="plate-grid" id="plateGrid"></div>
-    <div class="explorer-layout">
-      <div class="stage-card">
-        <div class="stage-wrap" id="stageWrap">
-          <img id="stageImg" src="" alt="Anatomical Plate">
-          <div class="hotspot-layer" id="hotspotLayer"></div>
-        </div>
-      </div>
-      <div class="inspector-card">
-        <div class="insp-head">
-          <h3 id="inspTitle"></h3>
-          <div style="font-size:12px;color:var(--muted);" id="inspSub"></div>
-        </div>
-        <div class="insp-list" id="inspList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 2: LIVE PHYSIOLOGY LAB -->
-  <section id="tab-sim" class="panel">
-    <div class="sim-grid">
-      <!-- SIM 1: SPINAL REFLEX ARC -->
-      <div class="sim-card">
-        <h3><span class="en-only">1. Spinal Reflex Arc Simulator</span><span class="sep-both"> · </span><span class="vn-only">Mô phỏng Cung Phản Xạ</span></h3>
-        <p style="font-size:12.5px;color:var(--slate);">
-          <span class="en-only">Trigger a hot-surface stimulus to watch the electrical impulse race through all 5 reflex stations in 50 ms.</span>
-          <span class="sep-both"> · </span>
-          <span class="vn-only">Nhấn kích thích nhiệt để xem xung điện truyền qua 5 khâu của cung phản xạ tủy sống.</span>
-        </p>
-        <div class="sim-ctrl">
-          <button class="btn crimson" onclick="triggerReflex()">🔥 Touch Hot Pan · Chạm vật nóng</button>
-          <button class="btn" onclick="resetReflex()">Reset</button>
-        </div>
-        <svg viewBox="0 0 380 185" width="100%" style="background:#FFF7F5;border-radius:10px;border:1px solid #FECACA;">
-          <rect id="rf1" x="12" y="68" width="62" height="46" rx="8" fill="#FFFFFF" stroke="#B83B2A" stroke-width="2"/>
-          <text x="43" y="88" text-anchor="middle" font-size="9" font-weight="800" fill="#0F1D32">1. Skin</text>
-          <text x="43" y="102" text-anchor="middle" font-size="8" fill="#64748B">Thụ cảm</text>
-
-          <rect id="rf2" x="86" y="34" width="64" height="46" rx="8" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-          <text x="118" y="54" text-anchor="middle" font-size="9" font-weight="800" fill="#0F1D32">2. Sensory</text>
-          <text x="118" y="68" text-anchor="middle" font-size="8" fill="#64748B">Cảm giác</text>
-
-          <rect id="rf3" x="162" y="18" width="68" height="46" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
-          <text x="196" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="#0F1D32">3. Spinal</text>
-          <text x="196" y="52" text-anchor="middle" font-size="8" fill="#64748B">Tủy sống</text>
-
-          <rect id="rf4" x="240" y="34" width="62" height="46" rx="8" fill="#FFFFFF" stroke="#B83B2A" stroke-width="2"/>
-          <text x="271" y="54" text-anchor="middle" font-size="9" font-weight="800" fill="#0F1D32">4. Motor</text>
-          <text x="271" y="68" text-anchor="middle" font-size="8" fill="#64748B">Vận động</text>
-
-          <rect id="rf5" x="308" y="68" width="62" height="46" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
-          <text x="339" y="88" text-anchor="middle" font-size="9" font-weight="800" fill="#0F1D32">5. Muscle</text>
-          <text x="339" y="102" text-anchor="middle" font-size="8" fill="#64748B">Cơ co rút</text>
-
-          <text id="rfStatus" x="190" y="156" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F1D32">Ready · Sẵn sàng kích thích</text>
-        </svg>
-        <div class="sim-metrics">
-          <div class="sim-m"><b id="rfStep">0 / 5</b><span>Active Station</span></div>
-          <div class="sim-m"><b id="rfTime">0 ms</b><span>Elapsed Time</span></div>
-          <div class="sim-m"><b>~120 m/s</b><span>Myelin Speed</span></div>
-        </div>
-      </div>
-
-      <!-- SIM 2: BLOOD GLUCOSE NEGATIVE FEEDBACK -->
-      <div class="sim-card">
-        <h3><span class="en-only">2. Blood Glucose Feedback Lab</span><span class="sep-both"> · </span><span class="vn-only">Điều hòa Đường huyết</span></h3>
-        <p style="font-size:12.5px;color:var(--slate);">
-          <span class="en-only">Simulate eating a meal or exercising to see how Pancreatic Insulin and Glucagon restore ~90 mg/dL balance.</span>
-          <span class="sep-both"> · </span>
-          <span class="vn-only">Thử ăn cơm hoặc chạy bộ để xem tuyến tụy tiết Insulin / Glucagon đưa đường huyết về mức cân bằng.</span>
-        </p>
-        <div class="sim-ctrl">
-          <button class="btn amber" onclick="changeGlucose(155)">🍚 Eat Meal (+Glucose)</button>
-          <button class="btn teal" onclick="changeGlucose(65)">🏃 Sprint (-Glucose)</button>
-          <button class="btn" onclick="changeGlucose(90)">⚖️ Reset (90)</button>
-        </div>
-        <svg viewBox="0 0 380 185" width="100%" style="background:#F0F9FF;border-radius:10px;border:1px solid #BAE6FD;">
-          <rect x="30" y="34" width="320" height="24" rx="12" fill="#E2E8F0"/>
-          <rect id="gluBar" x="30" y="34" width="140" height="24" rx="12" fill="#15803D"/>
-          <line x1="170" y1="26" x2="170" y2="66" stroke="#0F1D32" stroke-width="2" stroke-dasharray="3,2"/>
-          <text x="170" y="20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F1D32">Target ~90 mg/dL</text>
-
-          <rect x="26" y="84" width="154" height="76" rx="8" fill="#FFFFFF" stroke="#B83B2A" stroke-width="1.5"/>
-          <text x="103" y="104" text-anchor="middle" font-size="10" font-weight="800" fill="#B83B2A">PANCREAS RESPONSE</text>
-          <text id="panAction" x="103" y="128" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F1D32">Balanced</text>
-          <text id="panSub" x="103" y="146" text-anchor="middle" font-size="9" fill="#64748B">Baseline secretion</text>
-
-          <rect x="200" y="84" width="154" height="76" rx="8" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.5"/>
-          <text x="277" y="104" text-anchor="middle" font-size="10" font-weight="800" fill="#0E7490">LIVER ACTION</text>
-          <text id="livAction" x="277" y="128" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F1D32">Steady</text>
-          <text id="livSub" x="277" y="146" text-anchor="middle" font-size="9" fill="#64748B">Glycogen stable</text>
-        </svg>
-        <div class="sim-metrics">
-          <div class="sim-m"><b id="gVal">90 mg/dL</b><span>Blood Glucose</span></div>
-          <div class="sim-m"><b id="gHorm">Balanced</b><span>Active Hormone</span></div>
-          <div class="sim-m"><b id="gState">Homeostasis</b><span>Status</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 3: QUIZ -->
-  <section id="tab-quiz" class="panel">
-    <div class="quiz-box" id="quizBox"></div>
-  </section>
-
-  <!-- TAB 4: GLOSSARY -->
-  <section id="tab-glossary" class="panel">
-    <input type="text" class="gloss-search" id="glossSearch" placeholder="Search 48 IUPAC terms (English or Tiếng Việt)..." oninput="renderGlossary(this.value)">
-    <div class="gloss-cards" id="glossCards"></div>
-  </section>
-</main>
-
+</div>
 <script>
-const ATLAS = {"systems": [{"id": "nervous", "num": "08", "en": "Nervous System & Senses", "vn": "Hệ Thần Kinh & Giác Quan", "color": "#B83B2A", "summary_en": "High-speed electrical command network of 86 billion neurons coordinating reflexes, thought, vision, and hearing.", "summary_vn": "Mạng lưới chỉ huy điện tốc độ cao gồm 86 tỉ neuron điều phối phản xạ, tư duy, thị giác và thính giác."}, {"id": "endocrine", "num": "09", "en": "Endocrine System", "vn": "Hệ Nội Tiết", "color": "#B45309", "summary_en": "Wireless chemical messaging via bloodstream hormones regulating growth, metabolism, sleep, puberty, and blood glucose.", "summary_vn": "Hệ thống truyền tin hóa học qua máu điều hòa tăng trưởng, chuyển hóa, giấc ngủ, dậy thì và đường huyết."}, {"id": "immune", "num": "10", "en": "Immune & Lymphatic System", "vn": "Hệ Miễn Dịch & Bạch Huyết", "color": "#0E7490", "summary_en": "Three-layer biological defense force using lymph nodes, macrophages, T-cells, B-cell antibodies, and vaccine memory.", "summary_vn": "Ba hàng rào phòng thủ sinh học gồm hạch bạch huyết, đại thực bào, tế bào T, kháng thể B và trí nhớ miễn dịch."}], "plates": [{"id": "hero_nervous_full", "system": "nervous", "title_en": "Human Nervous System (CNS & PNS)", "title_vn": "Hệ Thần Kinh Toàn Thân (Trung ương & Ngoại biên)", "src": "images/hero_nervous_full.jpg", "hotspots": [{"x": 50, "y": 6, "en": "Brain (Cerebrum)", "vn": "Não bộ (Đại não)", "col": "#b83b2a", "side": "L", "cue_en": "Inside cranium; CNS command center", "cue_vn": "Nằm trong hộp sọ; trung tâm chỉ huy CNS"}, {"x": 45, "y": 11, "en": "Cranial nerves (12 pairs)", "vn": "Dây TK sọ (12 đôi)", "col": "#0e7490", "side": "L", "cue_en": "Branch directly from underside of brain", "cue_vn": "Xuất phát trực tiếp từ đáy não"}, {"x": 34, "y": 21, "en": "Brachial plexus", "vn": "Đám rối cánh tay", "col": "#b45309", "side": "L", "cue_en": "Nerve web at shoulder supplying arm", "cue_vn": "Mạng dây TK vùng vai đi xuống tay"}, {"x": 24, "y": 35, "en": "Radial nerve (outer)", "vn": "Dây TK quay (phía ngoài)", "col": "#0f1d32", "side": "L", "cue_en": "Runs along thumb-side outer forearm", "cue_vn": "Chạy dọc phía ngoài cẳng tay (phía ngón cái)"}, {"x": 44, "y": 44, "en": "Lumbar plexus", "vn": "Đám rối thắt lưng", "col": "#b45309", "side": "L", "cue_en": "Lower-back hub feeding front thigh", "cue_vn": "Đám rối vùng thắt lưng chi phối đùi trước"}, {"x": 50, "y": 30, "en": "Spinal cord", "vn": "Tủy sống", "col": "#b83b2a", "side": "R", "cue_en": "Vertical CNS highway inside backbone", "cue_vn": "Trục dẫn truyền CNS nằm trong cột sống"}, {"x": 60, "y": 29, "en": "Intercostal nerves", "vn": "Dây TK liên sườn", "col": "#0e7490", "side": "R", "cue_en": "Parallel nerves curving between ribs", "cue_vn": "Các nhánh song song chạy dọc kẽ xương sườn"}, {"x": 79, "y": 44, "en": "Ulnar nerve (inner)", "vn": "Dây TK trụ (phía trong)", "col": "#0f1d32", "side": "R", "cue_en": "Runs along pinky-side inner elbow ('funny bone')", "cue_vn": "Chạy phía trong khuỷu tay về phía ngón út"}, {"x": 61, "y": 62, "en": "Sciatic nerve", "vn": "Dây TK tọa (lớn nhất)", "col": "#b83b2a", "side": "R", "cue_en": "Thickest nerve running down back of thigh", "cue_vn": "Dây TK dày nhất chạy dọc mặt sau đùi"}, {"x": 61, "y": 79, "en": "Tibial nerve", "vn": "Dây TK chày", "col": "#0e7490", "side": "R", "cue_en": "Continues down back of lower leg to sole", "cue_vn": "Chạy dọc mặt sau cẳng chân xuống gan bàn chân"}]}, {"id": "nerv_brain_cutaway", "system": "nervous", "title_en": "Human Brain Sagittal Cutaway", "title_vn": "Cắt dọc Cấu tạo Não bộ", "src": "images/nerv_brain_cutaway.jpg", "hotspots": [{"x": 18, "y": 35, "en": "Frontal lobe", "vn": "Thùy trán (tư duy)", "col": "#0f1d32", "side": "L", "cue_en": "Front forehead region: planning & speech", "cue_vn": "Phía trước trán: lập kế hoạch, tư duy"}, {"x": 44, "y": 30, "en": "Corpus callosum", "vn": "Thể chai", "col": "#b45309", "side": "L", "cue_en": "White C-shaped bridge linking left & right brain", "cue_vn": "Cầu chất trắng hình chữ C nối 2 bán cầu"}, {"x": 39, "y": 52, "en": "Hypothalamus", "vn": "Vùng dưới đồi", "col": "#b83b2a", "side": "L", "cue_en": "Tiny control hub directly above pituitary", "cue_vn": "Nằm ngay phía trên tuyến yên, nối TK–Nội tiết"}, {"x": 36, "y": 62, "en": "Pituitary gland", "vn": "Tuyến yên", "col": "#b45309", "side": "L", "cue_en": "Pea-sized master gland hanging on stalk", "cue_vn": "Tuyến nhỏ cỡ hạt đậu treo dưới vùng dưới đồi"}, {"x": 55, "y": 16, "en": "Parietal lobe", "vn": "Thùy đỉnh (cảm giác)", "col": "#0e7490", "side": "R", "cue_en": "Upper crown: touch, pressure & spatial map", "cue_vn": "Đỉnh đầu: xử lí xúc giác và không gian"}, {"x": 85, "y": 45, "en": "Occipital lobe", "vn": "Thùy chẩm (thị giác)", "col": "#0f1d32", "side": "R", "cue_en": "Back of brain: decodes signals from eyes", "cue_vn": "Phía sau gáy: trung khu xử lí thị giác"}, {"x": 72, "y": 67, "en": "Cerebellum", "vn": "Tiểu não (thăng bằng)", "col": "#b83b2a", "side": "R", "cue_en": "Tree-like folded globe at lower rear", "cue_vn": "Nằm phía sau dưới, có nếp gấp hình cây đời"}, {"x": 57, "y": 81, "en": "Medulla oblongata", "vn": "Hành não (hô hấp/tim)", "col": "#0e7490", "side": "R", "cue_en": "Lower brainstem stem merging into spinal cord", "cue_vn": "Đáy thân não điều khiển nhịp thở và nhịp tim"}]}, {"id": "nerv_neuron_synapse", "system": "nervous", "title_en": "Multipolar Motor Neuron & Myelin Sheath", "title_vn": "Tế bào Thần kinh (Neuron) & Bao Myelin", "src": "images/nerv_neuron_synapse.jpg", "hotspots": [{"x": 20, "y": 22, "en": "Dendrites", "vn": "Sợi nhánh (nhận tin)", "col": "#0e7490", "side": "L", "cue_en": "Tree-like branches receiving incoming signals", "cue_vn": "Các nhánh tỏa ra quanh thân để nhận xung"}, {"x": 32, "y": 35, "en": "Nucleus", "vn": "Nhân tế bào", "col": "#b83b2a", "side": "L", "cue_en": "Round central DNA core inside cell body", "cue_vn": "Khối tròn giữa thân chứa DNA điều khiển"}, {"x": 36, "y": 36, "en": "Cell body (Soma)", "vn": "Thân neuron", "col": "#0f1d32", "side": "L", "cue_en": "Star-shaped metabolic hub of the neuron", "cue_vn": "Phần phình hình sao nuôi dưỡng toàn tế bào"}, {"x": 56, "y": 57, "en": "Myelin sheath", "vn": "Bao myelin (cách điện)", "col": "#0e7490", "side": "R", "cue_en": "Glossy teal insulating sleeves along axon", "cue_vn": "Lớp vỏ lipid màu xanh bọc cách điện sợi trục"}, {"x": 60, "y": 59, "en": "Node of Ranvier", "vn": "Eo Ranvier", "col": "#b45309", "side": "R", "cue_en": "Bare gap between myelin segments for fast jump", "cue_vn": "Khe hở giữa hai bao myelin giúp xung nhảy cóc"}, {"x": 82, "y": 88, "en": "Axon terminals", "vn": "Cúc xináp (đầu tận cùng)", "col": "#b83b2a", "side": "R", "cue_en": "Branching tips releasing neurotransmitters", "cue_vn": "Đầu phân nhánh cuối sợi trục tiết chất dẫn truyền"}]}, {"id": "nerv_eye_cutaway", "system": "nervous", "title_en": "Human Eye Cross-Section", "title_vn": "Cắt lớp Cấu tạo Mắt người", "src": "images/nerv_eye_cutaway.jpg", "hotspots": [{"x": 6, "y": 48, "en": "Cornea", "vn": "Giác mạc", "col": "#0e7490", "side": "L", "cue_en": "Clear curved front window bending light", "cue_vn": "Lớp màng trong suốt cong phía trước nhãn cầu"}, {"x": 14, "y": 38, "en": "Iris", "vn": "Mống mắt", "col": "#0f1d32", "side": "L", "cue_en": "Colored muscular ring controlling pupil size", "cue_vn": "Vòng cơ sắc tố co giãn điều tiết lượng sáng"}, {"x": 17, "y": 50, "en": "Pupil", "vn": "Đồng tử (con ngươi)", "col": "#b83b2a", "side": "L", "cue_en": "Dark central opening letting light inside", "cue_vn": "Lỗ tròn đen ở giữa mống mắt cho ánh sáng đi qua"}, {"x": 25, "y": 50, "en": "Crystalline lens", "vn": "Thể thủy tinh", "col": "#b45309", "side": "L", "cue_en": "Elastic disc behind iris focusing near/far", "cue_vn": "Thấu kính đàn hồi ngay sau đồng tử"}, {"x": 50, "y": 50, "en": "Vitreous body", "vn": "Dịch thủy tinh", "col": "#64748b", "side": "R", "cue_en": "Clear gel filling central globe to hold shape", "cue_vn": "Khối gel trong suốt giữ căng hình cầu của mắt"}, {"x": 75, "y": 35, "en": "Retina", "vn": "Võng mạc", "col": "#b83b2a", "side": "R", "cue_en": "Yellow-orange inner rear screen (rods & cones)", "cue_vn": "Màng đáy mắt chứa tế bào que và tế bào nón"}, {"x": 62, "y": 53, "en": "Fovea (Macula)", "vn": "Điểm vàng", "col": "#b45309", "side": "R", "cue_en": "Small pit on retina for sharpest color vision", "cue_vn": "Vùng lõm trên võng mạc cho ảnh sắc nét nhất"}, {"x": 89, "y": 66, "en": "Optic nerve", "vn": "Dây TK thị giác", "col": "#0e7490", "side": "R", "cue_en": "Cable exiting back of eye toward brain", "cue_vn": "Bó sợi thoát ra sau nhãn cầu truyền ảnh về não"}]}, {"id": "nerv_ear_cutaway", "system": "nervous", "title_en": "Human Ear (Outer, Middle & Inner)", "title_vn": "Cấu tạo Tai ngoài, Tai giữa & Tai trong", "src": "images/nerv_ear_cutaway.jpg", "hotspots": [{"x": 12, "y": 45, "en": "Pinna (Auricle)", "vn": "Vành tai ngoài", "col": "#0f1d32", "side": "L", "cue_en": "Outer funnel capturing sound waves", "cue_vn": "Vành sụn ngoài hứng sóng âm thanh"}, {"x": 37, "y": 54, "en": "Auditory canal", "vn": "Ống tai ngoài", "col": "#b45309", "side": "L", "cue_en": "Tube channeling sound inward to eardrum", "cue_vn": "Đường ống dẫn sóng âm vào màng nhĩ"}, {"x": 56, "y": 53, "en": "Eardrum", "vn": "Màng nhĩ", "col": "#b83b2a", "side": "L", "cue_en": "Thin translucent membrane vibrating with sound", "cue_vn": "Màng mỏng rung theo tần số sóng âm"}, {"x": 70, "y": 30, "en": "Semicircular canals", "vn": "Ống bán khuyên (thăng bằng)", "col": "#0e7490", "side": "R", "cue_en": "3 perpendicular loops sensing head rotation", "cue_vn": "3 vòng cung vuông góc cảm nhận thăng bằng"}, {"x": 60, "y": 44, "en": "Ossicles (3 bones)", "vn": "Chuỗi xương con (Búa–Đe–Bàn đạp)", "col": "#b45309", "side": "R", "cue_en": "3 tiniest bones amplifying eardrum vibrations", "cue_vn": "3 xương nhỏ nhất cơ thể khuếch đại rung động"}, {"x": 82, "y": 49, "en": "Cochlea", "vn": "Ốc tai (nghe)", "col": "#b83b2a", "side": "R", "cue_en": "Snail-shell organ with hair cells for hearing", "cue_vn": "Cơ quan hình vỏ ốc chuyển rung động thành xung TK"}, {"x": 79, "y": 75, "en": "Eustachian tube", "vn": "Vòi nhĩ", "col": "#64748b", "side": "R", "cue_en": "Tube draining to throat to equalize air pressure", "cue_vn": "Ống thông xuống họng cân bằng áp suất hai bên màng nhĩ"}]}, {"id": "hero_endocrine_full", "system": "endocrine", "title_en": "Major Endocrine Glands Overview", "title_vn": "Tổng quan Các Tuyến Nội Tiết", "src": "images/hero_endocrine_full.jpg", "hotspots": [{"x": 50, "y": 8, "en": "Pineal gland", "vn": "Tuyến tùng (Melatonin)", "col": "#0e7490", "side": "L", "cue_en": "Upper center of brain; regulates sleep rhythm", "cue_vn": "Giữa não trên; tiết melatonin điều hòa giấc ngủ"}, {"x": 50, "y": 11, "en": "Hypothalamus", "vn": "Vùng dưới đồi", "col": "#b83b2a", "side": "L", "cue_en": "Brain floor linking nervous & endocrine systems", "cue_vn": "Đáy não giữa; chỉ huy trực tiếp tuyến yên"}, {"x": 50, "y": 27, "en": "Thyroid gland", "vn": "Tuyến giáp (Thyroxine)", "col": "#b45309", "side": "L", "cue_en": "Butterfly-shaped gland at front of neck", "cue_vn": "Hình cánh bướm trước cổ; điều hòa chuyển hóa"}, {"x": 44, "y": 54, "en": "Adrenal gland", "vn": "Tuyến thượng thận", "col": "#b83b2a", "side": "L", "cue_en": "Golden cap perched directly on top of kidney", "cue_vn": "Nằm như chiếc mũ trên đỉnh thận; tiết adrenaline"}, {"x": 56, "y": 78, "en": "Ovary / Gonad", "vn": "Tuyến sinh dục (Buồng trứng)", "col": "#0f1d32", "side": "L", "cue_en": "Pelvic glands secreting estrogen / testosterone", "cue_vn": "Nằm vùng chậu; tiết hormone sinh dục tuổi dậy thì"}, {"x": 50, "y": 13, "en": "Pituitary gland", "vn": "Tuyến yên (Nhạc trưởng)", "col": "#b83b2a", "side": "R", "cue_en": "Directly beneath hypothalamus; secretes GH", "cue_vn": "Ngay dưới vùng dưới đồi; tiết hormone tăng trưởng GH"}, {"x": 50, "y": 37, "en": "Thymus", "vn": "Tuyến ức (Tế bào T)", "col": "#0e7490", "side": "R", "cue_en": "Upper chest behind sternum; matures T-cells", "cue_vn": "Sau xương ức; nơi huấn luyện tế bào miễn dịch T"}, {"x": 52, "y": 58, "en": "Pancreas (Islets)", "vn": "Tuyến tụy (Insulin)", "col": "#b45309", "side": "R", "cue_en": "Feathery yellow gland behind stomach", "cue_vn": "Nằm ngang sau dạ dày; tiết insulin & glucagon"}]}, {"id": "endo_pituitary_axis", "system": "endocrine", "title_en": "Hypothalamus–Pituitary Master Axis", "title_vn": "Trục Chỉ Huy Vùng Dưới Đồi – Tuyến Yên", "src": "images/endo_pituitary_axis.jpg", "hotspots": [{"x": 28, "y": 35, "en": "Optic chiasm", "vn": "Giao thoa thị giác", "col": "#0f1d32", "side": "L", "cue_en": "Crossroad of optic nerves right in front of stalk", "cue_vn": "Điểm giao dây TK thị giác phía trước cuống yên"}, {"x": 31, "y": 74, "en": "Portal capillaries", "vn": "Mạng mao mạch cửa", "col": "#dc2626", "side": "L", "cue_en": "Tiny blood vessels carrying hypothalamic signals", "cue_vn": "Hệ mao mạch dẫn hormone chỉ huy từ vùng dưới đồi"}, {"x": 35, "y": 80, "en": "Anterior pituitary", "vn": "Thùy trước tuyến yên", "col": "#b83b2a", "side": "L", "cue_en": "Front pink lobe: makes GH, TSH, ACTH, FSH/LH", "cue_vn": "Thùy trước màu hồng: sản xuất GH, TSH, FSH/LH"}, {"x": 58, "y": 18, "en": "Hypothalamus", "vn": "Vùng dưới đồi", "col": "#b45309", "side": "R", "cue_en": "Top brain region issuing releasing hormones", "cue_vn": "Vùng não phía trên phát lệnh cho tuyến yên"}, {"x": 51, "y": 48, "en": "Pituitary stalk", "vn": "Cuống tuyến yên", "col": "#0e7490", "side": "R", "cue_en": "Narrow bridge suspending pituitary below brain", "cue_vn": "Cuống nối treo tuyến yên dưới vùng dưới đồi"}, {"x": 60, "y": 79, "en": "Posterior pituitary", "vn": "Thùy sau tuyến yên", "col": "#0e7490", "side": "R", "cue_en": "Rear pale lobe: stores & releases ADH & Oxytocin", "cue_vn": "Thùy sau màu sáng: dự trữ và tiết ADH, Oxytocin"}]}, {"id": "hero_immune_lymphatic", "system": "immune", "title_en": "Lymphatic & Immune System Network", "title_vn": "Mạng lưới Bạch huyết & Cơ quan Miễn dịch", "src": "images/hero_immune_lymphatic.jpg", "hotspots": [{"x": 54, "y": 12, "en": "Tonsils", "vn": "Amidan (Hầu họng)", "col": "#b83b2a", "side": "L", "cue_en": "Guard rings at back of throat trapping inhaled germs", "cue_vn": "Vòng bảo vệ ở họng chặn vi khuẩn từ mũi miệng"}, {"x": 50, "y": 24, "en": "Thymus", "vn": "Tuyến ức", "col": "#0e7490", "side": "L", "cue_en": "Upper chest school where T-cells mature", "cue_vn": "Nằm trên tim; 'trường huấn luyện' tế bào T"}, {"x": 35, "y": 56, "en": "Red bone marrow", "vn": "Tủy xương đỏ (Xương đùi)", "col": "#b83b2a", "side": "L", "cue_en": "Inside femur head; birthplace of all immune cells", "cue_vn": "Bên trong xương đùi; nhà máy sinh mọi tế bào máu"}, {"x": 54, "y": 17, "en": "Cervical lymph nodes", "vn": "Hạch bạch huyết cổ", "col": "#15803d", "side": "R", "cue_en": "Neck filters that swell during throat infections", "cue_vn": "Cụm hạch hai bên cổ, thường sưng khi viêm họng"}, {"x": 68, "y": 24, "en": "Axillary lymph nodes", "vn": "Hạch bạch huyết nách", "col": "#15803d", "side": "R", "cue_en": "Armpit nodes filtering lymph from arms & chest", "cue_vn": "Cụm hạch vùng nách lọc dịch bạch huyết chi trên"}, {"x": 61, "y": 33, "en": "Spleen", "vn": "Lá lách (Trái bụng trên)", "col": "#7c3aed", "side": "R", "cue_en": "Plum-colored organ on upper left filtering blood", "cue_vn": "Nằm bụng trên bên trái; lọc máu và dự trữ bạch cầu"}, {"x": 77, "y": 35, "en": "Lymphatic vessels", "vn": "Mạch bạch huyết", "col": "#0e7490", "side": "R", "cue_en": "Emerald network returning tissue fluid to blood", "cue_vn": "Mạng mạch xanh thu hồi dịch mô về tĩnh mạch"}, {"x": 57, "y": 50, "en": "Inguinal lymph nodes", "vn": "Hạch bạch huyết bẹn", "col": "#15803d", "side": "R", "cue_en": "Groin cluster filtering lymph from both legs", "cue_vn": "Cụm hạch vùng bẹn lọc dịch bạch huyết hai chân"}]}, {"id": "imm_lymph_node", "system": "immune", "title_en": "Lymph Node Cutaway Filter", "title_vn": "Cắt lớp Hạch Bạch Huyết", "src": "images/imm_lymph_node.jpg", "hotspots": [{"x": 50, "y": 5, "en": "Fibrous capsule", "vn": "Vỏ xơ bảo vệ", "col": "#475569", "side": "L", "cue_en": "Tough outer shell enclosing the lymph node", "cue_vn": "Lớp vỏ liên kết bọc ngoài bảo vệ hạch"}, {"x": 15, "y": 65, "en": "Afferent vessel (IN)", "vn": "Mạch bạch huyết đến", "col": "#15803d", "side": "L", "cue_en": "Multiple vessels bringing unfiltered lymph IN", "cue_vn": "Nhiều mạch đưa dịch bạch huyết vào hạch"}, {"x": 52, "y": 15, "en": "Lymphoid follicle", "vn": "Nang bạch huyết (TB B)", "col": "#7c3aed", "side": "R", "cue_en": "Purple outer pods where B-cells multiply fast", "cue_vn": "Các nang tím ở vùng vỏ nơi tế bào B nhân lên"}, {"x": 80, "y": 42, "en": "Hilum blood vessels", "vn": "ĐM & TM rốn hạch", "col": "#dc2626", "side": "R", "cue_en": "Artery & vein delivering lymphocytes at right notch", "cue_vn": "Động – tĩnh mạch đưa bạch cầu vào rốn hạch"}, {"x": 84, "y": 53, "en": "Efferent vessel (OUT)", "vn": "Mạch bạch huyết đi", "col": "#0e7490", "side": "R", "cue_en": "Single exit vessel carrying cleaned lymph OUT", "cue_vn": "Mạch thoát đưa dịch đã lọc sạch rời khỏi hạch"}]}, {"id": "imm_cells_arsenal", "system": "immune", "title_en": "Immune Cell Arsenal (Macrophage, T & B Cells)", "title_vn": "Đội quân Tế bào Miễn dịch & Kháng thể", "src": "images/imm_cells_arsenal.jpg", "hotspots": [{"x": 26, "y": 25, "en": "Macrophage", "vn": "Đại thực bào (Nuốt VK)", "col": "#7c3aed", "side": "L", "cue_en": "Top-left large amoeba-like cell engulfing bacteria", "cue_vn": "Góc trên trái: tế bào lớn vươn chân giả nuốt vi khuẩn"}, {"x": 45, "y": 38, "en": "Bacterium (engulfed)", "vn": "Vi khuẩn bị thực bào", "col": "#15803d", "side": "L", "cue_en": "Green rod-shaped microbe being swallowed", "cue_vn": "Vi khuẩn hình que màu xanh đang bị đại thực bào nuốt"}, {"x": 24, "y": 77, "en": "B-cell (Lymphocyte)", "vn": "Tế bào lympho B", "col": "#7c3aed", "side": "L", "cue_en": "Bottom-left violet cell firing golden antibodies", "cue_vn": "Góc dưới trái: tế bào B tiết kháng thể màu vàng"}, {"x": 77, "y": 25, "en": "Killer T-cell", "vn": "Tế bào T độc (Diệt TB nhiễm)", "col": "#0e7490", "side": "R", "cue_en": "Top-right teal cell destroying virus-infected cells", "cue_vn": "Góc trên phải: tế bào T màu xanh tiêu diệt tế bào nhiễm"}, {"x": 46, "y": 60, "en": "Y-shaped Antibodies", "vn": "Kháng thể hình chữ Y", "col": "#b45309", "side": "R", "cue_en": "Golden Y-proteins locking onto matching antigens", "cue_vn": "Phân tử chữ Y màu vàng khóa chặt kháng nguyên"}, {"x": 76, "y": 73, "en": "Virus pathogen", "vn": "Virus bị khóa kháng thể", "col": "#b83b2a", "side": "R", "cue_en": "Bottom-right spiky red virus neutralized by Y-tags", "cue_vn": "Góc dưới phải: virus gai đỏ bị kháng thể vô hiệu hóa"}]}], "glossary": [{"term": "Action potential", "vn": "Điện thế hoạt động: xung điện lan truyền dọc sợi trục neuron khi kênh Na⁺/K⁺ đóng mở."}, {"term": "Adrenal gland", "vn": "Tuyến thượng thận: nằm trên đỉnh hai quả thận, tiết adrenaline ứng phó stress."}, {"term": "Adrenaline (Epinephrine)", "vn": "Hormone tăng nhịp tim, huyết áp và đường huyết khi cơ thể hồi hộp hay nguy hiểm."}, {"term": "Antibody", "vn": "Kháng thể: phân tử protein hình chữ Y do tế bào B tiết ra để khóa chặt kháng nguyên."}, {"term": "Antigen", "vn": "Kháng nguyên: phân tử lạ (trên virus, vi khuẩn) kích thích hệ miễn dịch tạo kháng thể."}, {"term": "Autonomic nervous system", "vn": "Hệ thần kinh tự chủ: điều khiển vô thức nhịp tim, tiêu hóa, hô hấp (giao cảm & đối giao cảm)."}, {"term": "Axon", "vn": "Sợi trục: nhánh dài của neuron dẫn truyền xung thần kinh đi khỏi thân tế bào."}, {"term": "B-lymphocyte (B-cell)", "vn": "Tế bào lympho B: trưởng thành ở tủy xương, sản xuất kháng thể đặc hiệu."}, {"term": "Bone marrow", "vn": "Tủy xương đỏ: nơi sản sinh toàn bộ tế bào máu và tế bào miễn dịch."}, {"term": "Brainstem", "vn": "Thân não (hành não, cầu não): điều hòa các chức năng sống thiết yếu như hô hấp, nhịp tim."}, {"term": "Central nervous system (CNS)", "vn": "Hệ thần kinh trung ương: gồm não bộ và tủy sống xử lí mọi thông tin."}, {"term": "Cerebellum", "vn": "Tiểu não: phối hợp cử động nhịp nhàng và giữ thăng bằng cơ thể."}, {"term": "Cerebrum", "vn": "Đại não: phần lớn nhất của não, phụ trách tư duy, ngôn ngữ, trí nhớ và giác quan."}, {"term": "Cochlea", "vn": "Ốc tai: cơ quan xoắn ốc ở tai trong chứa tế bào lông chuyển sóng âm thành xung thần kinh."}, {"term": "Cornea", "vn": "Giác mạc: lớp màng trong suốt phía trước mắt giúp hội tụ ánh sáng."}, {"term": "Dendrite", "vn": "Sợi nhánh: các nhánh ngắn tiếp nhận tín hiệu từ tế bào khác truyền về thân neuron."}, {"term": "Endocrine gland", "vn": "Tuyến nội tiết: tuyến không ống dẫn, tiết trực tiếp hormone vào dòng máu."}, {"term": "Estrogen", "vn": "Hormone sinh dục nữ do buồng trứng tiết ra, điều hòa phát triển đặc điểm tuổi dậy thì nữ."}, {"term": "Glucagon", "vn": "Hormone tuyến tụy kích thích gan phân giải glycogen thành glucose khi đói."}, {"term": "Growth hormone (GH)", "vn": "Hormone tăng trưởng do tuyến yên tiết ra, thúc đẩy dài xương và phát triển cơ thể."}, {"term": "Hormone", "vn": "Chất truyền tin hóa học do tuyến nội tiết tiết ra, tác động đặc hiệu lên cơ quan đích."}, {"term": "Hypothalamus", "vn": "Vùng dưới đồi: cầu nối giữa hệ thần kinh và hệ nội tiết, chỉ huy tuyến yên."}, {"term": "Immunity", "vn": "Miễn dịch: khả năng nhận diện và tiêu diệt mầm bệnh bảo vệ cơ thể."}, {"term": "Insulin", "vn": "Hormone tuyến tụy giúp tế bào hấp thụ glucose và dự trữ glycogen, làm giảm đường huyết."}, {"term": "Interneuron", "vn": "Neuron trung gian: nằm trong não và tủy sống, liên kết neuron cảm giác với vận động."}, {"term": "Iris", "vn": "Mống mắt: vòng cơ có sắc tố điều chỉnh kích thước đồng tử kiểm soát lượng ánh sáng."}, {"term": "Lens", "vn": "Thể thủy tinh: thấu kính đàn hồi thay đổi độ phồng để hội tụ ảnh rõ nét lên võng mạc."}, {"term": "Lymph", "vn": "Bạch huyết: dịch không màu lưu thông trong mạch bạch huyết, giàu tế bào lympho."}, {"term": "Lymph node", "vn": "Hạch bạch huyết: trạm lọc bắt giữ vi khuẩn và là nơi tế bào B, T tập kết tác chiến."}, {"term": "Macrophage", "vn": "Đại thực bào: tế bào miễn dịch lớn chuyên nuốt và tiêu hủy vi khuẩn, mảnh vỡ tế bào."}, {"term": "Melatonin", "vn": "Hormone do tuyến tùng tiết ra vào ban đêm để điều hòa chu kì thức – ngủ."}, {"term": "Memory cell", "vn": "Tế bào nhớ miễn dịch: lưu giữ thông tin kháng nguyên giúp đáp ứng cực nhanh khi tái nhiễm."}, {"term": "Motor neuron", "vn": "Neuron vận động: dẫn lệnh từ trung ương thần kinh tới cơ hoặc tuyến."}, {"term": "Myelin sheath", "vn": "Bao myelin: lớp lipid cách điện bọc quanh sợi trục giúp xung thần kinh nhảy cóc cực nhanh."}, {"term": "Negative feedback", "vn": "Điều hòa ngược âm tính: cơ chế tự cân bằng giúp hormone và đường huyết luôn ổn định."}, {"term": "Neuron", "vn": "Tế bào thần kinh: đơn vị cấu tạo và chức năng cơ bản của hệ thần kinh."}, {"term": "Neurotransmitter", "vn": "Chất dẫn truyền thần kinh: phân tử hóa học truyền tín hiệu qua khe xináp."}, {"term": "Optic nerve", "vn": "Dây thần kinh thị giác: dẫn xung hình ảnh từ võng mạc về thùy chẩm đại não."}, {"term": "Pancreas (Islets)", "vn": "Đảo tụy: phần nội tiết của tuyến tụy tiết insulin và glucagon điều hòa đường huyết."}, {"term": "Peripheral nervous system (PNS)", "vn": "Hệ thần kinh ngoại biên: mạng lưới dây thần kinh và hạch nối CNS với toàn thân."}, {"term": "Pituitary gland", "vn": "Tuyến yên: 'tuyến nhạc trưởng' nằm dưới não tiết nhiều hormone điều khiển các tuyến khác."}, {"term": "Reflex arc", "vn": "Cung phản xạ: đường dẫn truyền xung thần kinh thực hiện phản xạ nhanh qua tủy sống."}, {"term": "Retina", "vn": "Võng mạc: màng đáy mắt chứa tế bào que (nhìn tối) và tế bào nón (nhìn màu)."}, {"term": "Sensory neuron", "vn": "Neuron cảm giác: dẫn xung từ cơ quan thụ cảm về não và tủy sống."}, {"term": "Spleen", "vn": "Lá lách: cơ quan bạch huyết lớn nhất, lọc máu, loại hồng cầu già và chứa nhiều tế bào miễn dịch."}, {"term": "Synapse", "vn": "Xináp: diện tiếp xúc siêu nhỏ nơi truyền tín hiệu hóa học giữa hai neuron."}, {"term": "T-lymphocyte (T-cell)", "vn": "Tế bào lympho T: trưởng thành ở tuyến ức, trực tiếp tiêu diệt tế bào nhiễm virus."}, {"term": "Thyroid gland", "vn": "Tuyến giáp: tuyến hình cánh bướm ở cổ tiết thyroxine điều hòa tốc độ trao đổi chất."}], "quiz": [{"q_en": "Which part of the brain coordinates balance, posture, and smooth athletic movements?", "q_vn": "Bộ phận nào của não bộ phụ trách giữ thăng bằng và phối hợp các cử động nhịp nhàng?", "opts": ["Cerebellum (Tiểu não)", "Medulla oblongata (Hành não)", "Hypothalamus (Vùng dưới đồi)", "Optic nerve (Dây thị giác)"], "ans": 0, "exp_en": "The cerebellum sits at the back of the brain and fine-tunes balance and muscle coordination.", "exp_vn": "Tiểu não nằm phía sau đại não, chịu trách nhiệm phối hợp vận động và giữ thăng bằng cơ thể."}, {"q_en": "Why do myelinated axons conduct nerve impulses up to 100× faster than unmyelinated ones?", "q_vn": "Vì sao sợi trục có bao myelin dẫn truyền xung thần kinh nhanh gấp hàng chục lần sợi không có bao?", "opts": ["Impulses jump from node to node (saltatory conduction)", "Myelin generates extra glucose", "Myelin eliminates synapses", "Myelin widens the spinal cord"], "ans": 0, "exp_en": "The insulating myelin sheath forces action potentials to leap rapidly between Nodes of Ranvier.", "exp_vn": "Bao myelin cách điện khiến xung điện nhảy cóc cực nhanh qua các eo Ranvier."}, {"q_en": "When you accidentally touch a hot pan, what is the correct order of a spinal reflex arc?", "q_vn": "Khi tay chạm vật nóng, trình tự đúng của cung phản xạ tủy sống là gì?", "opts": ["Receptor → Sensory neuron → Interneuron → Motor neuron → Muscle", "Muscle → Motor neuron → Brain → Sensory neuron → Receptor", "Receptor → Motor neuron → Interneuron → Sensory neuron → Muscle", "Pituitary gland → Bloodstream → Muscle → Sensory neuron"], "ans": 0, "exp_en": "Sensory neurons carry pain signals into the spinal cord interneuron, which immediately commands motor neurons to pull the hand back.", "exp_vn": "Thụ quan da → Neuron cảm giác → Neuron trung gian (tủy sống) → Neuron vận động → Cơ co rút tay lại."}, {"q_en": "In the human eye, which structure contains rod and cone photoreceptors that detect light and color?", "q_vn": "Ở mắt người, cấu trúc nào chứa tế bào que và tế bào nón cảm nhận ánh sáng và màu sắc?", "opts": ["Retina (Võng mạc)", "Cornea (Giác mạc)", "Iris (Mống mắt)", "Sclera (Củng mạc)"], "ans": 0, "exp_en": "The retina lines the back of the eye; rods sense dim light while cones detect red, green, and blue colors.", "exp_vn": "Võng mạc nằm ở đáy mắt, chứa tế bào que (nhìn trong tối) và tế bào nón (nhận biết màu sắc)."}, {"q_en": "Inside the inner ear, which spiral fluid-filled organ converts sound vibrations into nerve impulses?", "q_vn": "Bên trong tai trong, cơ quan hình xoắn ốc nào chuyển rung động âm thanh thành xung thần kinh?", "opts": ["Cochlea (Ốc tai)", "Eardrum (Màng nhĩ)", "Auditory canal (Ống tai)", "Eustachian tube (Vòi nhĩ)"], "ans": 0, "exp_en": "Hair cells inside the cochlea bend with fluid waves and fire electrical signals along the auditory nerve.", "exp_vn": "Các tế bào lông bên trong ốc tai cảm nhận sóng dịch và phát xung thần kinh thính giác về não."}, {"q_en": "Which endocrine gland is called the 'Master Gland' because its hormones direct other glands?", "q_vn": "Tuyến nội tiết nào được gọi là 'tuyến nhạc trưởng' vì điều khiển hoạt động của nhiều tuyến khác?", "opts": ["Pituitary gland (Tuyến yên)", "Thyroid gland (Tuyến giáp)", "Adrenal gland (Tuyến thượng thận)", "Pineal gland (Tuyến tùng)"], "ans": 0, "exp_en": "Directed by the hypothalamus, the pituitary gland secretes GH, TSH, ACTH, and reproductive hormones.", "exp_vn": "Dưới sự chỉ huy của vùng dưới đồi, tuyến yên tiết hormone điều hòa tuyến giáp, thượng thận và sinh dục."}, {"q_en": "Right after eating a bowl of rice, which hormone does the pancreas release to lower blood glucose?", "q_vn": "Ngay sau bữa ăn giàu tinh bột, tuyến tụy tiết hormone nào để hạ đường huyết về mức ổn định?", "opts": ["Insulin", "Glucagon", "Adrenaline", "Melatonin"], "ans": 0, "exp_en": "Insulin signals body cells to absorb glucose and instructs the liver to store excess glucose as glycogen.", "exp_vn": "Insulin kích thích tế bào nhận glucose và gan chuyển hóa glucose dư thừa thành glycogen dự trữ."}, {"q_en": "Why does staring at a bright phone screen at midnight make it hard to fall asleep?", "q_vn": "Vì sao nhìn màn hình điện thoại sáng vào ban đêm khiến cơ thể khó đi vào giấc ngủ?", "opts": ["Blue light suppresses melatonin secretion by the pineal gland", "Screens deplete red blood cells", "Blue light blocks insulin", "Screens thicken the cornea"], "ans": 0, "exp_en": "Retinal sensors detect blue light as daytime and signal the pineal gland to delay melatonin release.", "exp_vn": "Ánh sáng xanh đánh lừa não rằng đang là ban ngày, ức chế tuyến tùng tiết hormone gây ngủ melatonin."}, {"q_en": "Which mineral is essential for the thyroid gland to synthesize thyroxine and prevent goiter?", "q_vn": "Khoáng chất nào thiết yếu để tuyến giáp tổng hợp hormone thyroxine và phòng bệnh bướu cổ?", "opts": ["Iodine (I-ốt)", "Calcium (Canxi)", "Sodium (Natri)", "Zinc (Kẽm)"], "ans": 0, "exp_en": "Thyroxine (T4) requires iodine atoms; iodine deficiency causes the thyroid to enlarge into a goiter.", "exp_vn": "Thiếu iodine làm tuyến giáp không tổng hợp đủ thyroxine, tuyến phải phì đại gây bệnh bướu cổ."}, {"q_en": "Which immune cells produce Y-shaped antibodies that lock onto specific antigens?", "q_vn": "Loại tế bào miễn dịch nào tiết ra kháng thể hình chữ Y gắn đặc hiệu vào kháng nguyên?", "opts": ["B-lymphocytes (Tế bào B)", "Red blood cells (Hồng cầu)", "Platelets (Tiểu cầu)", "Neurons (Tế bào thần kinh)"], "ans": 0, "exp_en": "Activated B-cells (plasma cells) secrete thousands of specific antibodies per second to neutralize pathogens.", "exp_vn": "Tế bào lympho B biệt hóa thành tương bào tiết hàng nghìn kháng thể đặc hiệu khóa chặt mầm bệnh."}, {"q_en": "How does a vaccine protect you from a dangerous virus without making you severely sick?", "q_vn": "Vaccine bảo vệ cơ thể khỏi virus nguy hiểm bằng cơ chế nào?", "opts": ["Trains B & T memory cells using harmless antigens for a rapid future defense", "Acts as a permanent antibiotic inside the stomach", "Replaces your white blood cells with synthetic cells", "Raises body temperature permanently to 40 °C"], "ans": 0, "exp_en": "Vaccines safely trigger primary immunity and create memory cells so real exposure produces a 100× faster secondary response.", "exp_vn": "Vaccine đưa kháng nguyên đã làm yếu/bất hoạt để tạo tế bào nhớ miễn dịch, giúp tiêu diệt virus thật tức thì."}, {"q_en": "Why should you NEVER take antibiotics to treat a common viral cold or flu?", "q_vn": "Vì sao KHÔNG nên tự ý uống thuốc kháng sinh khi bị cảm cúm do virus?", "opts": ["Antibiotics target bacterial structures and cannot kill viruses", "Antibiotics only work on the nervous system", "Viruses are destroyed faster by sugar", "Antibiotics turn into insulin in the blood"], "ans": 0, "exp_en": "Antibiotics attack bacterial cell walls or ribosomes; misusing them on viruses causes dangerous antibiotic resistance.", "exp_vn": "Kháng sinh chỉ diệt vi khuẩn, không có tác dụng với virus; lạm dụng sẽ gây vi khuẩn kháng kháng sinh."}], "total_pins": 72};
-let currentSys = "all";
-let currentPlateIdx = 0;
-let visitedPins = new Set();
-let qIdx = 0, qScore = 0, qAnswered = false;
-let reflexTimers = [];
-let gluTimer = null;
-let curGlu = 90;
-
-function setLang(mode, btn) {
-  document.body.className = "lang-" + mode;
-  document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderInspector(currentPlateIdx);
-  renderQuiz();
-}
-
-function switchTab(id, btn) {
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  document.getElementById("tab-" + id).classList.add("active");
-  document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-}
-
-function renderSysBar() {
-  const bar = document.getElementById("sysBar");
-  let html = `<button class="sys-btn ${currentSys==='all'?'active':''}" onclick="filterSys('all')">All Systems (10)</button>`;
-  ATLAS.systems.forEach(s => {
-    html += `<button class="sys-btn ${currentSys===s.id?'active':''}" onclick="filterSys('${s.id}')">${s.num} · <span class="en-only">${s.en}</span><span class="sep-both"> · </span><span class="vn-only">${s.vn}</span></button>`;
+document.querySelectorAll('.vol-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.vol;
+    document.querySelectorAll('.vol-tab').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('volFrame').src = v + '/index.html';
+    try { window.location.hash = v; } catch (e) {}
   });
-  bar.innerHTML = html;
+});
+const initHash = (window.location.hash || '').replace('#', '');
+if (['vol1', 'vol2', 'vol3', 'vol4'].includes(initHash)) {
+  const targetBtn = document.querySelector('.vol-tab[data-vol="' + initHash + '"]');
+  if (targetBtn) targetBtn.click();
 }
-
-function filterSys(sysId) {
-  currentSys = sysId;
-  renderSysBar();
-  renderPlateGrid();
-  const firstMatch = ATLAS.plates.findIndex(p => sysId === "all" || p.system === sysId);
-  if (firstMatch >= 0) selectPlate(firstMatch);
-}
-
-function renderPlateGrid() {
-  const grid = document.getElementById("plateGrid");
-  let html = "";
-  ATLAS.plates.forEach((p, idx) => {
-    if (currentSys !== "all" && p.system !== currentSys) return;
-    html += `<button class="plate-btn ${idx===currentPlateIdx?'active':''}" onclick="selectPlate(${idx})">
-      <span class="pt-title"><span class="en-only">${p.title_en}</span><span class="sep-both"> · </span><span class="vn-only">${p.title_vn}</span></span>
-      <span class="pt-meta">${p.hotspots.length} landmarks (1 Pin – 1 Structure)</span>
-    </button>`;
-  });
-  grid.innerHTML = html;
-}
-
-function selectPlate(idx) {
-  currentPlateIdx = idx;
-  renderPlateGrid();
-  const plate = ATLAS.plates[idx];
-  const img = document.getElementById("stageImg");
-  img.src = plate.src;
-  img.onload = () => positionHotspots(plate);
-  if (img.complete) positionHotspots(plate);
-  renderInspector(idx);
-}
-
-function positionHotspots(plate) {
-  const img = document.getElementById("stageImg");
-  const wrap = document.getElementById("stageWrap");
-  const layer = document.getElementById("hotspotLayer");
-  const wRect = wrap.getBoundingClientRect();
-  const iRect = img.getBoundingClientRect();
-  layer.style.left = (iRect.left - wRect.left) + "px";
-  layer.style.top = (iRect.top - wRect.top) + "px";
-  layer.style.width = iRect.width + "px";
-  layer.style.height = iRect.height + "px";
-  layer.innerHTML = plate.hotspots.map((h, i) => `
-    <button class="pin" style="left:${h.x}%;top:${h.y}%;background:${h.col};" onclick="focusPin(${i})" id="pin_${i}">${i+1}</button>
-  `).join("");
-}
-
-function renderInspector(idx) {
-  const plate = ATLAS.plates[idx];
-  document.getElementById("inspTitle").innerHTML = `<span class="en-only">${plate.title_en}</span><span class="sep-both"> · </span><span class="vn-only">${plate.title_vn}</span>`;
-  document.getElementById("inspSub").textContent = `${plate.hotspots.length} distinct structures with spatial orientation cues`;
-  document.getElementById("inspList").innerHTML = plate.hotspots.map((h, i) => `
-    <div class="insp-item" id="row_${i}" onclick="focusPin(${i})">
-      <span class="insp-num" style="background:${h.col}">${i+1}</span>
-      <div>
-        <div style="font-size:13px;font-weight:800;color:${h.col}"><span class="en-only">${h.en}</span><span class="sep-both"> · </span><span class="vn-only" style="color:var(--slate);font-style:italic;font-weight:600;">${h.vn}</span></div>
-        <div class="cue-txt">📍 <span class="en-only">${h.cue_en}</span><span class="sep-both"> · </span><span class="vn-only">${h.cue_vn}</span></div>
-      </div>
-    </div>
-  `).join("");
-}
-
-function focusPin(i) {
-  const plate = ATLAS.plates[currentPlateIdx];
-  visitedPins.add(plate.id + "_" + i);
-  document.getElementById("progPill").textContent = `${visitedPins.size} / ${ATLAS.total_pins} Explored`;
-  document.querySelectorAll(".pin").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".insp-item").forEach(r => r.classList.remove("active"));
-  const pEl = document.getElementById("pin_" + i);
-  const rEl = document.getElementById("row_" + i);
-  if (pEl) pEl.classList.add("active");
-  if (rEl) { rEl.classList.add("active"); rEl.scrollIntoView({block: "nearest", behavior: "smooth"}); }
-}
-
-window.addEventListener("resize", () => positionHotspots(ATLAS.plates[currentPlateIdx]));
-
-// SIM 1: REFLEX ARC
-const RF_STEPS = [
-  { id: "rf1", ms: 5, txt: "1. Skin heat receptor fires! · Thụ quan da phát xung!" },
-  { id: "rf2", ms: 16, txt: "2. Sensory neuron races to spine · Neuron cảm giác dẫn về tủy" },
-  { id: "rf3", ms: 26, txt: "3. Spinal interneuron integrates · Chất xám tủy xử lí tức thì" },
-  { id: "rf4", ms: 38, txt: "4. Motor neuron sends command · Neuron vận động truyền lệnh" },
-  { id: "rf5", ms: 50, txt: "5. Biceps contracts — HAND PULLED BACK! (50 ms)" },
-];
-function resetReflex() {
-  reflexTimers.forEach(t => clearTimeout(t));
-  reflexTimers = [];
-  for (let i = 1; i <= 5; i++) document.getElementById("rf" + i).setAttribute("fill", "#FFFFFF");
-  document.getElementById("rfStatus").textContent = "Ready · Sẵn sàng kích thích";
-  document.getElementById("rfStep").textContent = "0 / 5";
-  document.getElementById("rfTime").textContent = "0 ms";
-}
-function triggerReflex() {
-  resetReflex();
-  RF_STEPS.forEach((st, idx) => {
-    const t = setTimeout(() => {
-      document.getElementById(st.id).setAttribute("fill", "#FDE68A");
-      document.getElementById("rfStatus").textContent = st.txt;
-      document.getElementById("rfStep").textContent = (idx + 1) + " / 5";
-      document.getElementById("rfTime").textContent = st.ms + " ms";
-    }, idx * 420);
-    reflexTimers.push(t);
-  });
-}
-
-// SIM 2: GLUCOSE FEEDBACK
-function renderGlucoseUI() {
-  const pct = Math.max(0.15, Math.min(1.0, (curGlu - 40) / 140));
-  const bar = document.getElementById("gluBar");
-  bar.setAttribute("width", Math.round(pct * 320));
-  document.getElementById("gVal").textContent = Math.round(curGlu) + " mg/dL";
-  if (curGlu > 102) {
-    bar.setAttribute("fill", "#B83B2A");
-    document.getElementById("panAction").textContent = "INSULIN ↑";
-    document.getElementById("panSub").textContent = "Beta cells active";
-    document.getElementById("livAction").textContent = "Stores Glycogen";
-    document.getElementById("livSub").textContent = "Glucose → Glycogen";
-    document.getElementById("gHorm").textContent = "Insulin";
-    document.getElementById("gState").textContent = "Lowering...";
-  } else if (curGlu < 80) {
-    bar.setAttribute("fill", "#0E7490");
-    document.getElementById("panAction").textContent = "GLUCAGON ↑";
-    document.getElementById("panSub").textContent = "Alpha cells active";
-    document.getElementById("livAction").textContent = "Releases Glucose";
-    document.getElementById("livSub").textContent = "Glycogen → Glucose";
-    document.getElementById("gHorm").textContent = "Glucagon";
-    document.getElementById("gState").textContent = "Raising...";
-  } else {
-    bar.setAttribute("fill", "#15803D");
-    document.getElementById("panAction").textContent = "Balanced";
-    document.getElementById("panSub").textContent = "Baseline secretion";
-    document.getElementById("livAction").textContent = "Steady";
-    document.getElementById("livSub").textContent = "Glycogen stable";
-    document.getElementById("gHorm").textContent = "Balanced";
-    document.getElementById("gState").textContent = "Homeostasis";
-  }
-}
-function changeGlucose(target) {
-  if (gluTimer) clearInterval(gluTimer);
-  curGlu = target;
-  renderGlucoseUI();
-  if (target !== 90) {
-    gluTimer = setInterval(() => {
-      if (Math.abs(curGlu - 90) < 2) {
-        curGlu = 90;
-        clearInterval(gluTimer);
-      } else {
-        curGlu += (90 - curGlu) * 0.14;
-      }
-      renderGlucoseUI();
-    }, 350);
-  }
-}
-
-// QUIZ
-function renderQuiz() {
-  const box = document.getElementById("quizBox");
-  if (qIdx >= ATLAS.quiz.length) {
-    box.innerHTML = `<h3 style="font-size:20px;margin-bottom:8px;">🏆 Quiz Complete! · Hoàn thành!</h3>
-      <p style="font-size:16px;font-weight:800;color:var(--crimson);margin-bottom:14px;">Score: ${qScore} / ${ATLAS.quiz.length}</p>
-      <button class="btn crimson" onclick="qIdx=0;qScore=0;qAnswered=false;renderQuiz()">Restart Quiz · Làm lại</button>`;
-    return;
-  }
-  const q = ATLAS.quiz[qIdx];
-  qAnswered = false;
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px;">
-      <span>Question ${qIdx+1} / ${ATLAS.quiz.length}</span>
-      <span>Score: ${qScore}</span>
-    </div>
-    <h3 style="font-size:15.5px;margin-bottom:10px;">
-      <span class="en-only">${q.q_en}</span><span class="sep-both"><br></span><span class="vn-only" style="color:var(--slate);font-style:italic;font-weight:600;">${q.q_vn}</span>
-    </h3>
-    ${q.opts.map((o, i) => `<button class="q-opt" id="qopt_${i}" onclick="ansQuiz(${i})">${o}</button>`).join("")}
-    <div class="q-exp" id="qExp">
-      <b>Explanation:</b> <span class="en-only">${q.exp_en}</span><span class="sep-both"> · </span><span class="vn-only" style="font-style:italic;">${q.exp_vn}</span>
-      <div style="margin-top:10px;"><button class="btn" onclick="qIdx++;renderQuiz()">Next Question &rarr;</button></div>
-    </div>
-  `;
-}
-function ansQuiz(i) {
-  if (qAnswered) return;
-  qAnswered = true;
-  const q = ATLAS.quiz[qIdx];
-  if (i === q.ans) { qScore++; document.getElementById("qopt_" + i).classList.add("correct"); }
-  else { document.getElementById("qopt_" + i).classList.add("wrong"); document.getElementById("qopt_" + q.ans).classList.add("correct"); }
-  document.getElementById("qExp").style.display = "block";
-}
-
-// GLOSSARY
-function renderGlossary(q = "") {
-  const norm = q.trim().toLowerCase();
-  const list = ATLAS.glossary.filter(g => g.term.toLowerCase().includes(norm) || g.vn.toLowerCase().includes(norm));
-  document.getElementById("glossCards").innerHTML = list.map(g => `
-    <div class="gloss-card"><b>${g.term}</b><span>${g.vn}</span></div>
-  `).join("");
-}
-
-renderSysBar();
-renderPlateGrid();
-selectPlate(0);
-renderGlucoseUI();
-renderQuiz();
-renderGlossary();
 </script>
 </body>
 </html>

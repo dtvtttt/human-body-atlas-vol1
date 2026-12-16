@@ -129,6 +129,17 @@
   .gloss-card { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .gloss-card b { color: var(--teal); font-size: 13.5px; display: block; margin-bottom: 3px; }
   .gloss-card span { font-size: 12.5px; color: var(--slate); }
+
+  /* MOBILE_UNSTICK_PATCH */
+  @media (max-width: 768px) {
+    .topbar { position: static !important; padding: 8px 12px !important; }
+    .brand-title { font-size: 13px !important; }
+    .brand-sub { display: none !important; }
+    .wrap { padding: 10px !important; }
+    .nav-tabs { gap: 5px !important; margin-bottom: 10px !important; }
+    .nav-tab { padding: 6px 10px !important; font-size: 12px !important; }
+    .pin, .hotspot-pin { width: 22px !important; height: 22px !important; font-size: 10.5px !important; border-width: 1.8px !important; }
+  }
 </style>
 </head>
 <body class="lang-both">

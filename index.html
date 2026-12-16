@@ -50,6 +50,15 @@
   .vol-tab.active[data-vol="vol4"] { background: var(--forest); border-color: var(--forest); color: #fff; }
   .hub-frame-wrap { flex: 1; position: relative; background: #F8FAFC; }
   iframe#volFrame { width: 100%; height: 100%; border: none; display: block; }
+
+  @media (max-width: 768px) {
+    .hub-bar { padding: 6px 10px; gap: 6px; }
+    .hub-brand img { width: 24px; height: 24px; }
+    .hub-title { font-size: 12px; }
+    .hub-sub { display: none; }
+    .vol-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .vol-tab { white-space: nowrap; font-size: 11px; padding: 5px 9px; flex-shrink: 0; }
+  }
 </style>
 </head>
 <body>

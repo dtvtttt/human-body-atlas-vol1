@@ -143,6 +143,70 @@
     .pin, .hotspot-pin { width: 22px !important; height: 22px !important; font-size: 10.5px !important; border-width: 1.8px !important; }
   }
 </style>
+
+<style id="dtv-organ-spotlight-css">
+  .dtv-spotlight-dim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    border-radius: inherit;
+  }
+  .dtv-spotlight-dim.show {
+    opacity: 1;
+  }
+  .dtv-organ-aura {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    opacity: 0;
+    transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+    mix-blend-mode: screen;
+    background: radial-gradient(ellipse at center,
+      rgba(255, 252, 214, 0.92) 0%,
+      rgba(253, 224, 71, 0.65) 36%,
+      rgba(251, 191, 36, 0.28) 64%,
+      rgba(251, 191, 36, 0) 100%);
+    box-shadow: 0 0 26px 8px rgba(253, 224, 71, 0.55), inset 0 0 18px rgba(255, 255, 255, 0.75);
+    animation: dtvOrganPulse 1.8s ease-in-out infinite;
+  }
+  .dtv-organ-aura.show {
+    opacity: 1;
+  }
+  .dtv-organ-ring {
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2.5px solid rgba(254, 240, 138, 0.95);
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.45);
+    opacity: 0;
+    transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+    animation: dtvRingPulse 1.8s ease-in-out infinite;
+  }
+  .dtv-organ-ring.show {
+    opacity: 1;
+  }
+  @keyframes dtvOrganPulse {
+    0%, 100% { filter: brightness(1.08); }
+    50% { filter: brightness(1.38); }
+  }
+  @keyframes dtvRingPulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.75), inset 0 0 8px rgba(255, 255, 255, 0.35); }
+    50% { box-shadow: 0 0 24px rgba(254, 240, 138, 1), inset 0 0 14px rgba(255, 255, 255, 0.65); }
+  }
+  .pin { z-index: 8; }
+  .pin.active {
+    z-index: 16 !important;
+    box-shadow: 0 0 0 4px rgba(254, 240, 138, 0.95), 0 0 18px 4px rgba(250, 204, 21, 0.85), 0 3px 10px rgba(0, 0, 0, 0.45) !important;
+  }
+</style>
+
 </head>
 <body class="lang-both">
 
@@ -543,5 +607,127 @@ renderGlucoseUI();
 renderQuiz();
 renderGlossary();
 </script>
+
+<script id="dtv-organ-spotlight-js">
+(function() {
+  function findPinLayer() {
+    return document.getElementById('hotspotLayer')
+        || document.getElementById('pins-layer')
+        || document.getElementById('pinsLayer');
+  }
+
+  function ensureGlowNodes(layer) {
+    if (!layer) return null;
+    let dim = layer.querySelector('.dtv-spotlight-dim');
+    let aura = layer.querySelector('.dtv-organ-aura');
+    let ring = layer.querySelector('.dtv-organ-ring');
+    if (!dim) {
+      dim = document.createElement('div');
+      dim.className = 'dtv-spotlight-dim';
+      layer.insertBefore(dim, layer.firstChild);
+    }
+    if (!aura) {
+      aura = document.createElement('div');
+      aura.className = 'dtv-organ-aura';
+      layer.insertBefore(aura, dim.nextSibling);
+    }
+    if (!ring) {
+      ring = document.createElement('div');
+      ring.className = 'dtv-organ-ring';
+      layer.insertBefore(ring, aura.nextSibling);
+    }
+    return { dim, aura, ring };
+  }
+
+  function syncSpotlight() {
+    const layer = findPinLayer();
+    if (!layer) return;
+    const nodes = ensureGlowNodes(layer);
+    const activePin = layer.querySelector('.pin.active');
+    if (!activePin) {
+      nodes.dim.classList.remove('show');
+      nodes.aura.classList.remove('show');
+      nodes.ring.classList.remove('show');
+      return;
+    }
+
+    let gx = parseFloat(activePin.style.left) || 50;
+    let gy = parseFloat(activePin.style.top) || 50;
+    let rx = 7.5; // % of layer width
+    let ry = 7.5; // % of layer height
+    let rot = 0;
+
+    const rawGlow = activePin.getAttribute('data-glow');
+    if (rawGlow) {
+      try {
+        const cfg = JSON.parse(decodeURIComponent(rawGlow));
+        if (typeof cfg.x === 'number') gx = cfg.x;
+        if (typeof cfg.y === 'number') gy = cfg.y;
+        if (typeof cfg.rx === 'number') rx = cfg.rx;
+        if (typeof cfg.ry === 'number') ry = cfg.ry;
+        if (typeof cfg.rot === 'number') rot = cfg.rot;
+      } catch (e) {}
+    } else {
+      // Keep circular/balanced glow in pixels based on layer aspect ratio
+      const rect = layer.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const basePx = Math.max(46, Math.min(78, Math.min(rect.width, rect.height) * 0.145));
+        rx = (basePx / rect.width) * 100;
+        ry = (basePx / rect.height) * 100;
+      }
+    }
+
+    // Dim surroundings while keeping selected organ completely clear & bright
+    const spotRx = Math.max(rx * 1.55, 9);
+    const spotRy = Math.max(ry * 1.55, 9);
+    nodes.dim.style.background = `radial-gradient(ellipse ${spotRx}% ${spotRy}% at ${gx}% ${gy}%, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 56%, rgba(8,15,30,0.44) 100%)`;
+
+    const tf = `translate(-50%, -50%) rotate(${rot}deg)`;
+    nodes.aura.style.left = gx + '%';
+    nodes.aura.style.top = gy + '%';
+    nodes.aura.style.width = (rx * 2.1) + '%';
+    nodes.aura.style.height = (ry * 2.1) + '%';
+    nodes.aura.style.transform = tf;
+
+    nodes.ring.style.left = gx + '%';
+    nodes.ring.style.top = gy + '%';
+    nodes.ring.style.width = (rx * 1.55) + '%';
+    nodes.ring.style.height = (ry * 1.55) + '%';
+    nodes.ring.style.transform = tf;
+
+    nodes.dim.classList.add('show');
+    nodes.aura.classList.add('show');
+    nodes.ring.classList.add('show');
+  }
+
+  function initObserver() {
+    const layer = findPinLayer();
+    if (!layer) return;
+    let rafId = 0;
+    const schedule = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => { rafId = 0; syncSpotlight(); });
+    };
+    const obs = new MutationObserver((mutations) => {
+      const relevant = mutations.some(m => {
+        const el = m.target;
+        if (el && el.classList && (el.classList.contains('dtv-spotlight-dim') || el.classList.contains('dtv-organ-aura') || el.classList.contains('dtv-organ-ring'))) return false;
+        return true;
+      });
+      if (relevant) schedule();
+    });
+    obs.observe(layer, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    window.addEventListener('resize', schedule);
+    schedule();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initObserver);
+  } else {
+    initObserver();
+  }
+})();
+</script>
+
 </body>
 </html>

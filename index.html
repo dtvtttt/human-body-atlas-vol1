@@ -17,12 +17,25 @@
     --line: #CBD5E1;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif; background: #0b1526; color: #ffffff; overflow: hidden; }
-  .hub-shell { display: flex; flex-direction: column; height: 100vh; }
+  html, body {
+    min-height: 100%;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #F8FAFC;
+    color: #ffffff;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .hub-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  /* Non-sticky, compact Hub header: scrolls away cleanly with content */
   .hub-bar {
+    position: static;
     background: linear-gradient(135deg, #091220 0%, #132845 100%);
     border-bottom: 2px solid #0E7490;
-    padding: 8px 14px;
+    padding: 6px 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -30,19 +43,19 @@
     gap: 8px;
     flex-shrink: 0;
   }
-  .hub-brand { display: flex; align-items: center; gap: 9px; }
-  .hub-brand img { width: 32px; height: 32px; border-radius: 7px; background: #fff; padding: 2px; object-fit: contain; }
-  .hub-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; }
-  .hub-sub { font-size: 11px; color: #94A3B8; }
-  .vol-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hub-brand { display: flex; align-items: center; gap: 8px; }
+  .hub-brand img { width: 28px; height: 28px; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; }
+  .hub-title { font-size: 13px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.2; }
+  .hub-sub { font-size: 10.5px; color: #94A3B8; line-height: 1.2; }
+  .vol-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
   .vol-tab {
     border: 1px solid rgba(255,255,255,0.2);
     background: rgba(255,255,255,0.08);
     color: #E2E8F0;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
-    padding: 6px 11px;
-    border-radius: 8px;
+    padding: 5px 10px;
+    border-radius: 7px;
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -51,22 +64,58 @@
   .vol-tab.active[data-vol="vol2"] { background: var(--teal); border-color: var(--teal); color: #fff; }
   .vol-tab.active[data-vol="vol3"] { background: var(--amber); border-color: var(--amber); color: #fff; }
   .vol-tab.active[data-vol="vol4"] { background: var(--forest); border-color: var(--forest); color: #fff; }
-  .hub-frame-wrap { flex: 1; position: relative; background: #F8FAFC; }
-  iframe#volFrame { width: 100%; height: 100%; border: none; display: block; }
+  .hub-frame-wrap {
+    flex: 1;
+    width: 100%;
+    background: #F8FAFC;
+  }
+  iframe#volFrame {
+    width: 100%;
+    min-height: calc(100vh - 48px);
+    height: calc(100vh - 48px);
+    border: none;
+    display: block;
+  }
+  .back-top-btn {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 60;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(15, 29, 50, 0.9);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 29, 50, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    transform: translateY(6px);
+  }
+  .back-top-btn.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .back-top-btn:hover { background: #0E7490; }
 
   @media (max-width: 768px) {
-    .hub-bar { padding: 6px 10px; gap: 6px; }
-    .hub-brand img { width: 24px; height: 24px; }
-    .hub-title { font-size: 12px; }
+    .hub-bar { padding: 5px 8px; gap: 5px; }
+    .hub-brand img { width: 22px; height: 22px; }
+    .hub-title { font-size: 11.5px; }
     .hub-sub { display: none; }
     .vol-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-    .vol-tab { white-space: nowrap; font-size: 11px; padding: 5px 9px; flex-shrink: 0; }
+    .vol-tab { white-space: nowrap; font-size: 11px; padding: 4px 8px; flex-shrink: 0; }
   }
 </style>
 </head>
 <body>
 <div class="hub-shell">
-  <header class="hub-bar">
+  <header class="hub-bar" id="hubTop">
     <div class="hub-brand">
       <img src="images/dtv_logo.png" alt="DTV Logo">
       <div>
@@ -82,18 +131,72 @@
     </nav>
   </header>
   <div class="hub-frame-wrap">
-    <iframe id="volFrame" src="vol1/index.html" title="DTV Human Body Visual Atlas Volume Viewer"></iframe>
+    <iframe id="volFrame" src="vol1/index.html" scrolling="no" title="DTV Human Body Visual Atlas Volume Viewer"></iframe>
   </div>
 </div>
+<button type="button" class="back-top-btn" id="backTopBtn" title="Scroll to top / Chọn tập">↑ Chọn tập</button>
 <script>
+const frame = document.getElementById('volFrame');
+let resizeObs = null;
+
+function syncFrameHeight() {
+  try {
+    const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    if (!doc || !doc.body) return;
+    const h = Math.max(
+      doc.body.scrollHeight || 0,
+      doc.documentElement.scrollHeight || 0,
+      window.innerHeight - 48
+    );
+    if (h > 200 && Math.abs(frame.offsetHeight - h) > 4) {
+      frame.style.height = (h + 16) + 'px';
+    }
+  } catch (e) {
+    // Fallback for restricted local file:// origins
+    frame.setAttribute('scrolling', 'yes');
+    frame.style.height = 'calc(100vh - 48px)';
+  }
+}
+
+frame.addEventListener('load', () => {
+  syncFrameHeight();
+  setTimeout(syncFrameHeight, 250);
+  setTimeout(syncFrameHeight, 800);
+  try {
+    const doc = frame.contentDocument;
+    if (resizeObs) resizeObs.disconnect();
+    if (doc && doc.body && typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(syncFrameHeight);
+      resizeObs.observe(doc.body);
+    }
+    if (doc) {
+      doc.addEventListener('click', () => setTimeout(syncFrameHeight, 120));
+    }
+  } catch (e) {}
+});
+
+window.addEventListener('resize', syncFrameHeight);
+setInterval(syncFrameHeight, 1200);
+
 document.querySelectorAll('.vol-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     const v = btn.dataset.vol;
     document.querySelectorAll('.vol-tab').forEach(b => b.classList.toggle('active', b === btn));
-    document.getElementById('volFrame').src = v + '/index.html';
+    frame.style.height = 'calc(100vh - 48px)';
+    frame.src = v + '/index.html';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     try { window.location.hash = v; } catch (e) {}
   });
 });
+
+const backTopBtn = document.getElementById('backTopBtn');
+window.addEventListener('scroll', () => {
+  backTopBtn.classList.toggle('show', window.scrollY > 220);
+}, { passive: true });
+backTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
 const initHash = (window.location.hash || '').replace('#', '');
 if (['vol1', 'vol2', 'vol3', 'vol4'].includes(initHash)) {
   const targetBtn = document.querySelector('.vol-tab[data-vol="' + initHash + '"]');
